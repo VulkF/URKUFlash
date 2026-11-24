@@ -3,6 +3,8 @@
 La especificación autorizada completa está en docs/PROJECT_BRIEF.md. Consultar PROGRESS.md para continuar sin repetir trabajo.
 
 - Android real, Expo SDK 58, React Native, TypeScript y Supabase. Advanced Programming, Yachay Tech; mercado inicial Urcuquí y Yachay.
+- Entrada real expo-router/entry, rutas en src/app; no App.tsx de plantilla. `npm.cmd run check` verifica tipos, lint, dominio y SQL local. El backend alojado está configurado; nunca reaplicar initial sobre un esquema existente: crear migraciones incrementales.
+- Scripts Android: scripts/build-android.ps1 y verify-apk.ps1. Firma interna en .local/signing.json + .jks (ignorados); conservar backup privado. Gradle9.4.1/AGP9.2.1/JDK17; descargas de SDK/NDK pueden requerir escalación del root. Evitar dejar aprobaciones pendientes en subagentes.
 - UI española; código en inglés. USD en centavos enteros. Urban Tomato: #BC332B, #E65B40, #E9AC45, #FFF8F1, #242321, #258760; iconos profesionales sin emojis.
 - Un APK, roles inmutables RESTAURANT/COURIER. Sin administrador cliente. Restaurantes nuevos PENDING; confirmación de correo y aprobación independientes.
 - Prioridad: publicar → postular → selección manual del restaurante → ASSIGNED → PICKED_UP → IN_TRANSIT → DELIVERED. Solo propietario cancela OPEN/ASSIGNED. Máximo una entrega activa por repartidor.

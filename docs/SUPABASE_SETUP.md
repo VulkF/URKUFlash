@@ -5,8 +5,8 @@ La app requiere un proyecto Supabase propio. No utiliza usuarios de demostració
 ## 1. Crear el esquema
 
 1. Abre tu proyecto en [Supabase Dashboard](https://supabase.com/dashboard).
-2. En **SQL Editor → New query**, pega **todo** el contenido de `supabase/migrations/202611240001_initial.sql` y pulsa **Run**.
-3. Debe finalizar sin errores. La migración se ejecuta dentro de una transacción; si falla no queda aplicada parcialmente. Conserva el error exacto para corregir su causa. Ejecútala una sola vez en un proyecto nuevo; no desactives RLS ni borres tablas para repetirla.
+2. En un **proyecto nuevo**, abre **SQL Editor → New query**, pega **todo** `supabase/migrations/202611240001_initial.sql` y pulsa **Run**. Después ejecuta en otra consulta **todo** `supabase/migrations/202611240002_private_details_lifecycle.sql`. El orden es **001 → 002**; ambas son necesarias.
+3. Si **001 ya está aplicada** en tu proyecto, ejecuta **solo 002**. No repitas 001: es una creación de esquema versionada. 002 es incremental e idempotente: puede repetirse sin borrar ni modificar registros y limita el acceso a destinatarios tras terminar/cancelar. Cada archivo se ejecuta en una transacción; si falla no queda aplicado parcialmente. Conserva el error exacto y corrige su causa; no desactives RLS ni borres tablas.
 4. Comprueba en **Table Editor** las siete tablas `profiles`, `restaurant_profiles`, `courier_profiles`, `delivery_requests`, `delivery_private_details`, `delivery_applications` y `delivery_status_history`.
 5. Alternativa con CLI ya autenticada: `npx.cmd supabase link --project-ref TU_PROJECT_REF` y `npx.cmd supabase db push`. La CLI lleva el historial de migraciones y omite versiones ya aplicadas. No combines aplicación manual y CLI sin reconciliar primero su historial.
 
@@ -47,6 +47,17 @@ El servicio de correo predeterminado de Supabase está limitado y puede rechazar
 
 Consulta [SMTP personalizado](https://supabase.com/docs/guides/auth/auth-smtp). No se considera probada la confirmación hasta recibir y abrir el correo real.
 
+### Configuración provisional con Gmail (elegida en esta sesión)
+
+La cuenta Gmail existente del usuario puede actuar como remitente para las pruebas; las cuentas de la aplicación pueden recibir en Gmail u Outlook indistintamente.
+
+1. En Google Account, habilitar verificación en dos pasos y crear una contraseña de aplicación llamada URKUFlash. Si una cuenta administrada no permite esta función, usar otro proveedor SMTP permitido; no desactivar protección de cuenta.
+2. En Custom SMTP de Supabase: Sender email = dirección Gmail propia, Sender name = URKUFlash, Host = smtp.gmail.com, Port = 587, Username = dirección Gmail completa, Password = contraseña de aplicación generada.
+3. Guardar credencial únicamente en Supabase Dashboard; nunca en chat, Expo .env o Git. Mantener Confirm email activado.
+4. Registrar una cuenta real desde Android y abrir el correo. El guardado de SMTP no demuestra por sí solo la recepción.
+
+Fuentes: [Google: contraseñas de aplicaciones y requisito de dos pasos](https://support.google.com/mail/answer/185833), [Gmail SMTP y puerto STARTTLS 587](https://developers.google.com/workspace/gmail/imap/imap-smtp). El servicio SMTP predeterminado de Supabase se limita a direcciones del equipo y 2 mensajes/hora según la documentación consultada el 2026-11-24; configurar SMTP propio permite probar destinatarios externos.
+
 ## 5. Aprobación administrativa
 
 1. Registra el restaurante desde la app y confirma su correo real.
@@ -67,4 +78,8 @@ La migración añade solicitudes, postulaciones e historial a `supabase_realtime
 
 ## Pruebas SQL aisladas
 
-`supabase/tests/backend_contract.sql` inserta datos sintéticos exclusivamente para pruebas y termina con `ROLLBACK`. Ejecútalo después de la migración en una base de pruebas aislada, nunca como sustituto del registro Auth real. El runner local `scripts/test-backend.mjs` inicializa PostgreSQL embebido con un esquema Auth mínimo: valida SQL/RLS y reglas, pero no el servicio Auth alojado, envío de correo, Realtime remoto ni concurrencia entre conexiones PostgreSQL independientes.
+`supabase/tests/backend_contract.sql` inserta datos sintéticos exclusivamente para pruebas y termina con `ROLLBACK`. Ejecútalo después de **todas las migraciones ordenadas** en una base de pruebas aislada, nunca como sustituto del registro Auth real. El runner local `scripts/test-backend.mjs` inicializa PostgreSQL embebido con un esquema Auth mínimo y aplica los SQL por nombre ascendente; comprueba el rechazo atómico de repetir 001, la reaplicación idempotente de 002 y las reglas de privacidad de ambos participantes. Valida SQL/RLS y reglas, pero no el servicio Auth alojado, envío de correo, Realtime remoto ni concurrencia entre conexiones PostgreSQL independientes.
+
+Verificación local ejecutada el **2026-11-24**: `node scripts/test-backend.mjs`, **72 assertions aprobadas** y rollback de fixtures confirmado. Este resultado incluye revocación de direcciones para el propietario tras `DELIVERED` y cancelación desde `OPEN`/`ASSIGNED`. El usuario confirmó por separado la ejecución alojada de 002 con `Success. No rows returned`.
+
+Para errores de registro o de envío de confirmación, consultar [diagnóstico Auth y SMTP](AUTH_SMTP_DIAGNOSTICS.md). Un HTTP 500 de API Gateway necesita el detalle del evento Auth; el guardado de SMTP no acredita un envío correcto.

@@ -6,13 +6,23 @@ Fecha de sesión: 2026-11-24, zona del usuario America/Bogota. No hay resultados
 | --- | --- |
 | npm run typecheck | Aprobada, exit0 tras correcciones |
 | npm run lint | Aprobada, sin warnings |
-| npm test | 3/3: dinero exacto, acciones de estados y registro por rol |
-| npm run test:backend | 64 assertions SQL/RLS aprobadas en PostgreSQL embebido |
+| npm test | 14/14: dominio (incluye mínimos de registro), PKCE/S256 contra vectorRFC7636 y nueve pruebas de red/timeout/cancelación/HTTP500. Fronteras nativas en Node; no prueba correo Android |
+| npm run test:backend | 72 assertions SQL/RLS aprobadas en PostgreSQL embebido, migraciones001→002 |
 | Reaplicar initial accidentalmente | Rechazado atómicamente; esquema preservado |
 | Rollback de fixtures locales | Confirmado, ninguna cuenta de prueba persistida |
 | HTTP remoto auth/settings | 200, email habilitado y autoconfirm=false |
 | SELECT remoto anónimo delivery_requests | 401/42501 esperado: acceso denegado |
-| Migración remota y redirects | Usuario informó ejecución sin errores; no tenemos acceso administrativo |
+| Migración remota001 y redirects | Usuario informó ejecución sin errores en SQL Editor; no se validó el esquema con una sesión administrativa de pruebas |
+| Migración remota002 | Usuario informó Success. No rows returned; conserva datos y revoca direcciones para ambos tras estados terminales |
+| Configuración SMTP Gmail | Usuario guardó su credencial manualmente; otra pestaña confirmó datos persistidos. Recepción aún pendiente |
+| Release ARM64 +Crypto | Build5m37s aprobado; bundle, firma propia, versión, no-debuggable y permisos verificados |
+| Arranque teléfono Android16 | Usuario confirmó bienvenida funcionando tras instalación manual; correo/flujo aún en prueba |
+| Release multiABI | Build7m32s aprobado y verificado; arm64-v8a/armeabi-v7a/x86_64 |
+| ARM64 en emulador x86_64 | Falló antes de JS porSoLoader/ABI; corregido usando el APK multiABI nativo x86_64 |
+| Arranque emulador con multiABI | COLD start y bienvenida renderizada sin Metro/ExpoGo; captura artifacts/device/emulator-welcome.png |
+| Registro real y correo | Falló: fetch cancelado y aviso de correo; Gateway HTTP500 en signup a07:06:38UTC. Falta error Auth para determinar causa |
+| Timeout de registro | Corregido de20s a60s para Auth, sin reintentos; REST conserva20s. Nueve pruebas aprobadas; APK compilado/verificado y copiado a Descargas; instalación manual física pendiente |
+| APK actualizado de red | Build1m23s aprobado; emulador actualizado y bienvenida observada tras COLD start, sinMetro |
 | Auditoría estática independiente SQL | Sin fallos críticos detectados; no sustituye ejecución concurrente |
 
 ## Aceptación del MVP
@@ -21,7 +31,7 @@ Fecha de sesión: 2026-11-24, zona del usuario America/Bogota. No hay resultados
 
 | # | Caso | Evidencia y pendiente |
 | --- | --- | --- |
-| 1 | Registro real restaurante | Implementado; pendiente correo real |
+| 1 | Registro real restaurante | Intentado; bloqueado por fallo500/correo, diagnóstico Auth pendiente |
 | 2 | Confirmación correo | Config remota activa; pendiente abrir enlace |
 | 3 | PENDING no publica | Local SQL aprobado; remoto pendiente |
 | 4 | Aprobación admin | Permisos probados SQL; Dashboard real pendiente |
@@ -41,7 +51,7 @@ Fecha de sesión: 2026-11-24, zona del usuario America/Bogota. No hay resultados
 | 18 | No duplicar postulación | Unique y RPC local SQL aprobados |
 | 19 | Doble asignación simultánea | Índices/locks auditados, secuencial SQL aprobado; race real pendiente |
 | 20 | Persistencia sesión | SecureStore implementado; reinicio Android pendiente |
-| 21 | APK sin Metro | Build y prueba Android pendientes |
+| 21 | APK sin Metro | Build y bienvenida física/emulador aprobadas; flujo autenticado pendiente |
 | 22 | Dos dispositivos centralizados | Arquitectura implementada; ejecución pendiente |
 
 ## Procedimiento con personas reales

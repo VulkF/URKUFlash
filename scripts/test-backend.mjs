@@ -1,10 +1,10 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 
 // Real embedded PostgreSQL tests. auth.users/auth.uid are minimal Supabase fixtures,
 // not an imitation of the remote Auth HTTP service or email delivery.
-const migrationPath = new URL('../supabase/migrations/202611240001_initial.sql', import.meta.url);
+const migrationsDirectory = new URL('../supabase/migrations/', import.meta.url);
 const contractPath = new URL('../supabase/tests/backend_contract.sql', import.meta.url);
 const db = new PGlite();
 try {
@@ -25,21 +25,29 @@ try {
     grant usage on schema auth to anon, authenticated;
     grant execute on function auth.uid() to anon, authenticated;
   `);
-  const migration = await readFile(migrationPath, 'utf8');
-  await db.exec(migration);
-  console.log(`Migration applied: ${fileURLToPath(migrationPath)}`);
-  // Versioned migrations are executed once by the Supabase migration ledger.
-  // Accidental manual reruns must fail transactionally, never reset user data.
-  let rerunRejected = false;
-  try {
+  const migrationNames = (await readdir(migrationsDirectory)).filter((name) => name.endsWith('.sql')).sort();
+  for (const name of migrationNames) {
+    const migrationPath = new URL(name, migrationsDirectory);
+    const migration = await readFile(migrationPath, 'utf8');
     await db.exec(migration);
-  } catch (error) {
-    await db.exec('rollback');
-    if (error.code !== '42710') throw error;
-    rerunRejected = true;
+    console.log(`Migration applied: ${fileURLToPath(migrationPath)}`);
+    if (name === '202611240001_initial.sql') {
+      // Initial schema is versioned once, never reset by an accidental rerun.
+      let rerunRejected = false;
+      try {
+        await db.exec(migration);
+      } catch (error) {
+        await db.exec('rollback');
+        if (error.code !== '42710') throw error;
+        rerunRejected = true;
+      }
+      if (!rerunRejected) throw new Error('Expected the already-applied initial migration to be rejected.');
+      console.log('Initial migration rerun rejected atomically; existing schema preserved.');
+    } else if (name === '202611240002_private_details_lifecycle.sql') {
+      await db.exec(migration);
+      console.log('Privacy migration reapplied successfully: idempotent helper replacement.');
+    }
   }
-  if (!rerunRejected) throw new Error('Expected an already-applied migration to be rejected.');
-  console.log('Accidental duplicate migration rejected atomically; existing schema preserved.');
   const contract = await readFile(contractPath, 'utf8');
   const results = await db.exec(contract);
   const output = results.flatMap((result) => result.rows ?? []).filter((row) => row.result);

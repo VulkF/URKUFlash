@@ -52,7 +52,7 @@ export function DeliveryDetailScreen() {
   const selected = request?.assigned_courier_id === userId && account?.profile.role === 'COURIER';
   const ownApplication = applications.find((application) => application.courier_id === userId);
   const nextStatus = request && selected ? nextCourierStatus(request.status) : null;
-  const canReadPrivate = owner || (selected && request && !isTerminal(request.status));
+  const canReadPrivate = (owner || selected) && request && !isTerminal(request.status);
   async function perform(key: string, action: () => Promise<unknown>) {
     if (busy) return;
     setBusy(key); setError('');

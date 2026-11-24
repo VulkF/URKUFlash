@@ -25,7 +25,7 @@ npm.cmd run test:backend
 npm.cmd run build:android
 ```
 
-El destino previsto del APK autónomo es dist/URKUFlash-v1.0.apk. Revisa [PROGRESS.md](PROGRESS.md) antes de asumir que existe o que pasó aceptación.
+El APK autónomo está en dist/URKUFlash-v1.0.apk, con firma interna y tres arquitecturas. La bienvenida pasó en teléfono y emulador. El registro/correo real sigue en diagnóstico; revisa [PROGRESS.md](PROGRESS.md) para la evidencia y aceptación pendiente.
 
 ## Seguridad y funcionamiento
 

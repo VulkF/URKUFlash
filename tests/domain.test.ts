@@ -23,4 +23,14 @@ test('registro valida datos obligatorios específicos por rol', () => {
   assert.ok(validateRegistration({ ...courier, role: 'RESTAURANT' }));
   assert.equal(validateRegistration({ ...courier, role: 'RESTAURANT', business_name: 'Café Urcuquí', address: 'Calle Bolívar 123' }), null);
   assert.ok(validateRegistration({ ...courier, role: 'RESTAURANT', business_name: 'Café', address: 'Bolívar 123', ruc: '123' }));
+  assert.ok(validateRegistration({ ...courier, role: 'RESTAURANT', business_name: '🦅', address: 'Bolívar 123' }));
+  assert.ok(validateRegistration({ ...courier, role: 'RESTAURANT', business_name: 'Café', address: '🦅🦅a' }));
+});
+
+test('registro de repartidor rechaza sector de un carácter antes de enviar a Auth', () => {
+  const courier = { role: 'COURIER' as const, full_name: 'Ana Pérez', phone: '0991234567', email: 'ana@example.com', password: 'secure123', transport: 'BICYCLE' as const, sector: 'Yachay' };
+  for (const sector of ['A', ' A ', '   ', ' 🦅 ']) {
+    assert.equal(validateRegistration({ ...courier, sector }), 'Ingresa un sector habitual de al menos 2 caracteres.');
+  }
+  assert.equal(validateRegistration({ ...courier, sector: ' YT ' }), null);
 });

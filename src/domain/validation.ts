@@ -8,8 +8,11 @@ export function validateRegistration(data: Registration): string | null {
   if (data.full_name.trim().length < 3) return 'Ingresa el nombre completo del responsable.';
   if (!isValidPhone(data.phone)) return 'Ingresa un teléfono válido.';
   if (data.role === 'RESTAURANT') {
-    if ((data.business_name?.trim().length ?? 0) < 2 || (data.address?.trim().length ?? 0) < 5) return 'Completa el nombre comercial y una dirección de al menos 5 caracteres.';
+    if (Array.from(data.business_name?.trim() ?? '').length < 2 || Array.from(data.address?.trim() ?? '').length < 5) return 'Completa el nombre comercial y una dirección de al menos 5 caracteres.';
     if (data.ruc && !/^\d{13}$/.test(data.ruc)) return 'El RUC debe tener 13 dígitos o quedar vacío si no corresponde.';
-  } else if (!data.transport || !data.sector?.trim()) return 'Selecciona tu transporte e ingresa tu sector habitual.';
+  } else {
+    if (!data.transport) return 'Selecciona tu tipo de transporte.';
+    if (Array.from(data.sector?.trim() ?? '').length < 2) return 'Ingresa un sector habitual de al menos 2 caracteres.';
+  }
   return null;
 }

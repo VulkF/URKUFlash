@@ -101,12 +101,14 @@ stateDiagram-v2
 |---|---|---|
 | Perfiles completos y subtipos | Solo su propietario | Trigger Auth / `update_my_profile`, disponibilidad por `set_availability` |
 | Solicitudes | Propietario; repartidor confirmado si OPEN, seleccionado o postulante histórico | RPC con identidad comprobada |
-| Dirección exacta y referencias | Propietario; seleccionado únicamente durante ASSIGNED/PICKED_UP/IN_TRANSIT | RPC de creación |
+| Dirección exacta y referencias | Propietario solo en OPEN/ASSIGNED/PICKED_UP/IN_TRANSIT; seleccionado solo en ASSIGNED/PICKED_UP/IN_TRANSIT. Ninguno tras DELIVERED/CANCELLED | RPC de creación |
 | Postulaciones | Autor y restaurante propietario | RPC de postular, retirar, seleccionar o cancelar |
 | Historial | Propietario y seleccionado, también tras terminar | Solo RPC de transición |
 | Perfil operativo ajeno | `get_operational_profile` comprueba relación u oportunidad abierta | No editable por terceros |
 
 El perfil operativo devuelve `user_id`, `role`, nombre público del repartidor, `business_name`, `transport`, `sector` y `phone`. El teléfono solo se incluye para participantes de una asignación activa; después de entregar/cancelar se devuelve `null`. No incluye correo, RUC, dirección comercial del perfil ni dirección del destinatario. La dirección de recogida forma parte de la solicitud pública para que el repartidor pueda decidir si postular.
+
+La migración incremental `202611240002_private_details_lifecycle.sql` limita también al propietario el acceso a dirección exacta y referencias cuando termina la operación. No elimina registros ni cambia el historial: ambos roles conservan referencia, fecha, tarifa y estado final. El helper RLS mantiene la comprobación de correo confirmado, usuario no bloqueado, `search_path` vacío y permisos de ejecución mínimos.
 
 ## Contrato RPC
 

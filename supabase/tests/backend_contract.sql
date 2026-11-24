@@ -1,4 +1,4 @@
--- Run only in an isolated test database after the migration. Fixtures are rolled back.
+-- Run only in an isolated test database after all ordered migrations. Fixtures are rolled back.
 -- This is a backend contract/security test, NOT evidence of email delivery or two-device tests.
 begin;
 
@@ -79,6 +79,7 @@ select pg_temp.assert_true((select status='REJECTED' from public.delivery_applic
 select pg_temp.expect_error($cmd$select public.select_courier(current_setting('urkuflash.test_application2')::uuid)$cmd$,'23514');
 select pg_temp.expect_error($cmd$select public.select_courier(current_setting('urkuflash.test_application_other_request')::uuid)$cmd$,'23514');
 select pg_temp.assert_true(public.get_operational_profile('20000000-0000-0000-0000-000000000001')->>'phone'='0990000011', 'Owner contact authorized after assignment');
+select pg_temp.assert_true((select count(*)=1 from public.delivery_private_details where request_id=current_setting('urkuflash.test_request')::uuid), 'Owner reads recipient address while ASSIGNED');
 
 select set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',true);
 select pg_temp.assert_true((select count(*)=0 from public.delivery_private_details), 'Rejected courier cannot read private address');
@@ -92,12 +93,18 @@ select pg_temp.expect_error($cmd$insert into public.delivery_status_history(requ
 select public.advance_delivery(current_setting('urkuflash.test_request')::uuid,'PICKED_UP');
 
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+select pg_temp.assert_true((select count(*)=1 from public.delivery_private_details where request_id=current_setting('urkuflash.test_request')::uuid), 'Owner reads recipient address while PICKED_UP');
 select pg_temp.expect_error($cmd$select public.cancel_delivery(current_setting('urkuflash.test_request')::uuid)$cmd$,'23514');
 select public.cancel_delivery(current_setting('urkuflash.test_second_request')::uuid);
 select pg_temp.assert_true((select status='CANCELLED' from public.delivery_applications where id=current_setting('urkuflash.test_application_other_request')::uuid), 'Cancellation updates pending application');
+select pg_temp.assert_true((select count(*)=0 from public.delivery_private_details where request_id=current_setting('urkuflash.test_second_request')::uuid), 'Owner recipient access revoked after cancellation from OPEN');
 
 select set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000001',true);
 select public.advance_delivery(current_setting('urkuflash.test_request')::uuid,'IN_TRANSIT');
+select pg_temp.assert_true((select count(*)=1 from public.delivery_private_details where request_id=current_setting('urkuflash.test_request')::uuid), 'Selected courier reads recipient address while IN_TRANSIT');
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+select pg_temp.assert_true((select count(*)=1 from public.delivery_private_details where request_id=current_setting('urkuflash.test_request')::uuid), 'Owner reads recipient address while IN_TRANSIT');
+select set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000001',true);
 select public.advance_delivery(current_setting('urkuflash.test_request')::uuid,'DELIVERED');
 select pg_temp.assert_true((select count(*)=0 from public.delivery_private_details), 'Recipient address revoked after delivery');
 select pg_temp.assert_true(public.get_operational_profile('10000000-0000-0000-0000-000000000002')->>'phone' is null, 'Contact revoked after delivery');
@@ -107,6 +114,7 @@ select pg_temp.expect_error($cmd$select public.advance_delivery(current_setting(
 
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
 select pg_temp.assert_true((select status='DELIVERED' from public.delivery_requests where id=current_setting('urkuflash.test_request')::uuid), 'Restaurant sees final delivery in history');
+select pg_temp.assert_true((select count(*)=0 from public.delivery_private_details where request_id=current_setting('urkuflash.test_request')::uuid), 'Owner recipient access revoked after DELIVERED');
 select pg_temp.expect_error($cmd$select public.cancel_delivery(current_setting('urkuflash.test_request')::uuid)$cmd$,'23514');
 select pg_temp.expect_error($cmd$delete from public.delivery_requests where id=current_setting('urkuflash.test_request')::uuid$cmd$,'42501');
 select set_config('urkuflash.test_withdraw_request',public.create_delivery_request('Retiro de prueba','Recogida 123','Yachay','Destino privado 123','','',200)::text,true);
@@ -119,7 +127,9 @@ select pg_temp.expect_error($cmd$select public.apply_to_delivery(current_setting
 select set_config('urkuflash.test_cancel_application',public.apply_to_delivery(current_setting('urkuflash.test_cancel_assigned')::uuid)::text,true);
 select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
 select public.select_courier(current_setting('urkuflash.test_cancel_application')::uuid);
+select pg_temp.assert_true((select count(*)=1 from public.delivery_private_details where request_id=current_setting('urkuflash.test_cancel_assigned')::uuid), 'Owner reads assigned cancellation-test address before cancellation');
 select public.cancel_delivery(current_setting('urkuflash.test_cancel_assigned')::uuid);
+select pg_temp.assert_true((select count(*)=0 from public.delivery_private_details where request_id=current_setting('urkuflash.test_cancel_assigned')::uuid), 'Owner recipient access revoked after cancellation from ASSIGNED');
 select public.cancel_delivery(current_setting('urkuflash.test_withdraw_request')::uuid);
 select pg_temp.assert_true((select status='CANCELLED' from public.delivery_applications where id=current_setting('urkuflash.test_cancel_application')::uuid), 'Assigned cancellation cancels accepted application');
 select set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',true);
