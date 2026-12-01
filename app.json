@@ -2,7 +2,7 @@
   "expo": {
     "name": "URKUFlash",
     "slug": "urkuflash",
-    "version": "1.3.0-beta.1",
+    "version": "1.3.0-beta.2",
     "orientation": "portrait",
     "platforms": [
       "android"
@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "ec.urkuflash.app",
-      "versionCode": 13,
+      "versionCode": 14,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",

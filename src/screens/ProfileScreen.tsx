@@ -17,6 +17,7 @@ import { LocationControls } from '../location/LocationControls';
 import { coordinatesFromNullable, locationInputFromPoint, readLocationInput } from '../location/geo';
 import { locationRepository } from '../location/locationRepository';
 import { NotificationPreferencesCard } from '../notifications/components';
+import { EquipmentProfileForm } from '../equipment/EquipmentProfileForm';
 
 export function ProfileScreen({ embedded = false }: { embedded?: boolean }) {
   const { account, session, refreshAccount, signOut } = useAuth();
@@ -100,6 +101,7 @@ export function ProfileScreen({ embedded = false }: { embedded?: boolean }) {
     </>}
     {error ? <Notice tone="danger">{error}</Notice> : null}{success ? <Notice tone="success">{success}</Notice> : null}
     <Button title="Guardar cambios" icon="checkmark-outline" loading={busy} onPress={() => void save()} />
+    {!isRestaurant && account?.courier ? <EquipmentProfileForm transport={transport} persistedTransport={account.courier.transport} /> : null}
     <NotificationPreferencesCard />
     <Button title="Cerrar sesión" icon="log-out-outline" variant="ghost" onPress={confirmSignOut} />
     <Badge label="Versión beta" tone="warning" /><Text style={[commonStyles.caption, { textAlign: 'center' }]}>URKUFlash · {Constants.expoConfig?.version ?? '1.3-beta'}{ '\n' }Conectamos negocios. Movemos entregas.{ '\n' }Ubicación y avisos sujetos a habilitación. Seguimiento solo en primer plano.</Text>

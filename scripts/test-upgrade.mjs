@@ -39,7 +39,7 @@ try {
     create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,banned_until timestamptz,raw_user_meta_data jsonb not null default '{}'::jsonb);
     create table auth.sessions(id uuid primary key,user_id uuid not null references auth.users(id),not_after timestamptz);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
-    create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('sub',current_setting('request.jwt.claim.sub',true),'role',current_setting('request.jwt.claim.role',true)) $$;
+    create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('sub',current_setting('request.jwt.claim.sub',true),'role',current_setting('request.jwt.claim.role',true),'session_id',current_setting('request.jwt.claim.session_id',true)) $$;
     grant usage on schema auth to anon,authenticated,service_role;
     grant execute on function auth.uid(),auth.jwt() to anon,authenticated,service_role;
   `);
@@ -108,7 +108,59 @@ try {
   await db.query('select public.cancel_delivery($1)', [openId]);
   verify(await scalar('select status from public.delivery_requests where id=$1', [openId]), 'CANCELLED', 'Old OPEN request remains assignable/cancellable through V1');
   verify(await scalar('select status from public.delivery_applications where id=$1', [oldOpenApplication]), 'CANCELLED', 'V1 application status rules continue after upgrade');
-  console.log(`Upgrade rehearsal passed: ${checks} assertions, existing 3-user V1 data preserved, V1 delivery RPCs continued after 003.`);
+  // Prepare nonempty V1.3 data BEFORE 004: GPS, consent, inbox, registered
+  // synthetic device/outbox and enabled server flag. No network is used.
+  await asUser(restaurant);
+  await db.query('select public.set_restaurant_location($1,-0.4,-78.16,5)', [restaurant]);
+  await asUser(courier1);
+  await db.query('select public.set_courier_location_preferences($1,true,false)', [courier1]);
+  await db.query('select public.publish_courier_location($1,-0.401,-78.161,8)', [courier1]);
+  await db.exec('reset role');
+  await db.query('insert into auth.sessions(id,user_id) values($1,$2)', ['53000000-0000-4000-8000-000000000001', courier1]);
+  await db.exec('update private.push_configuration set enabled=true where singleton');
+  await asUser(courier1);
+  await db.query("select set_config('request.jwt.claim.session_id',$1,false)", ['53000000-0000-4000-8000-000000000001']);
+  await db.query('select public.update_notification_preferences($1,true,true)', [courier1]);
+  await db.query('select public.register_push_device($1,$2,$3)', [courier1, '54000000-0000-4000-8000-000000000001', 'ExpoPushToken[upgrade_fixture_token]']);
+  await asUser(restaurant);
+  await db.query("select public.create_delivery_request_v13($1,'Previo a004 con GPS','Recogida de prueba','Yachay','Destino ficticio reservado','','',100,null,-0.4,-78.16,-0.42,-78.18,5,9)", [restaurant]);
+  await db.exec('reset role');
+  verify(await scalar('select count(*)::int from private.push_outbox'), 1, 'A real local outbox record exists before 004');
+  const beforeEquipment = new Map();
+  const preservedTables = [
+    ...tables.map(([table, key]) => ['public', table, key]),
+    ['public', 'courier_location_preferences', 'courier_id'], ['public', 'courier_locations', 'courier_id'],
+    ['public', 'notification_preferences', 'user_id'], ['public', 'notifications', 'id'],
+    ['public', 'push_devices', 'id'], ['private', 'push_outbox', 'id'], ['private', 'push_configuration', 'singleton'],
+  ];
+  for (const [schema, table, key] of preservedTables) {
+    const query = `select row_to_json(previous)::text as value from (select * from ${schema}.${table} order by "${key}") previous`;
+    beforeEquipment.set(`${schema}.${table}`, { query, rows: (await db.query(query)).rows });
+  }
+  const authBeforeEquipment = (await db.query('select id,email,email_confirmed_at,raw_user_meta_data from auth.users order by id')).rows;
+  await db.exec(await readFile(new URL('../supabase/migrations/202612010004_courier_vehicle_equipment.sql', import.meta.url), 'utf8'));
+  for (const [table, snapshot] of beforeEquipment) verify((await db.query(snapshot.query)).rows, snapshot.rows, `${table}: V1/V1.3 records unchanged by 004`);
+  verify((await db.query('select id,email,email_confirmed_at,raw_user_meta_data from auth.users order by id')).rows, authBeforeEquipment, '004 does not add vehicle data to Auth or alter users');
+  verify(await scalar('select count(*)::int from public.courier_vehicle_details'), 0, '004 does not invent vehicle identification for old users');
+  verify(await scalar('select count(*)::int from public.courier_equipment'), 0, '004 does not invent equipment or NONE for old users');
+  await asUser(courier1);
+  verify(await scalar('select public.get_app_capabilities()'), { schema_version: 4, location: true, notifications: true, equipment: true, push: true }, '004 adds independent capability and preserves previous push activation');
+  const equipment = await scalar('select public.get_my_vehicle_equipment($1)', [courier1]);
+  verify(equipment.vehicle, null, 'Existing courier reads optional empty vehicle after 004');
+  verify(equipment.equipment, [], 'Existing courier reads optional empty equipment after 004');
+  await db.exec("select public.update_my_profile('Repartidor Uno','0993333332',null,null,null,null,'WALK','Yachay')");
+  verify(await scalar('select transport from public.courier_profiles where user_id=auth.uid()'), 'WALK', 'V1 transport update remains valid with no new equipment data');
+  await asUser(restaurant);
+  const afterEquipmentId = await createLegacy('RPC V1 después de004 sin vehículo');
+  await asUser(courier1);
+  const afterEquipmentApplication = await scalar('select public.apply_to_delivery($1)', [afterEquipmentId]);
+  await asUser(restaurant);
+  await db.query('select public.select_courier($1)', [afterEquipmentApplication]);
+  await asUser(courier1);
+  for (const state of ['PICKED_UP', 'IN_TRANSIT', 'DELIVERED']) await db.query('select public.advance_delivery($1,$2::public.delivery_status)', [afterEquipmentId, state]);
+  verify(await scalar('select status from public.delivery_requests where id=$1', [afterEquipmentId]), 'DELIVERED', 'Full legacy delivery remains possible without completing vehicle/equipment');
+  verify(await scalar('select count(*)::int from public.delivery_status_history where request_id=$1', [afterEquipmentId]), 5, 'State history remains complete after 004');
+  console.log(`Upgrade rehearsal passed: ${checks} assertions, existing V1/V1.3 data preserved through 003/004, V1 delivery RPCs continued.`);
   console.log('Isolated embedded PostgreSQL only. No hosted schema, Auth users or Android devices were changed.');
 } catch (error) {
   console.error('Upgrade rehearsal failed:', { code: error.code, message: String(error.message).slice(0, 300) });

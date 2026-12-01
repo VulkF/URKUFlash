@@ -8,6 +8,8 @@ const migrationsDirectory = new URL('../supabase/migrations/', import.meta.url);
 const contractPaths = [
   new URL('../supabase/tests/backend_contract.sql', import.meta.url),
   new URL('../supabase/tests/v13_location_notifications.sql', import.meta.url),
+  new URL('../supabase/tests/courier_equipment_contract.sql', import.meta.url),
+  new URL('../supabase/tests/courier_equipment_privacy_audit.sql', import.meta.url),
 ];
 const db = new PGlite();
 try {
@@ -70,6 +72,16 @@ try {
       }
       if (!rejected) throw new Error('Expected duplicate additive migration to be rejected.');
       console.log('V1.3 migration rerun rejected atomically; existing V1/V1.3 schema preserved.');
+    } else if (name === '202612010004_courier_vehicle_equipment.sql') {
+      let rejected = false;
+      try { await db.exec(migration); }
+      catch (error) {
+        await db.exec('rollback');
+        if (error.code !== '42710') throw error;
+        rejected = true;
+      }
+      if (!rejected) throw new Error('Expected duplicate equipment migration to be rejected.');
+      console.log('Equipment migration rerun rejected atomically; existing data/schema preserved.');
     }
   }
   let assertionCount = 0;
@@ -86,6 +98,9 @@ try {
   const remaining = await db.query('select count(*)::int as count from public.profiles');
   if (remaining.rows[0].count !== 0) throw new Error('Test transaction did not roll back its fixtures.');
   console.log('Confirmed fixture rollback: no test accounts persisted.');
+  const review = await db.exec(await readFile(new URL('./review-v13-schema.sql', import.meta.url), 'utf8'));
+  if (!review.some((result) => result.rows?.some((row) => row.read_only === 'on'))) throw new Error('Schema review did not run read-only.');
+  console.log('Optional schema-review SQL syntax validated locally in READ ONLY mode (not an acceptance assertion).');
   console.log('Not covered: real Auth/email, hosted Realtime, multiple independent DB connections, Android devices.');
 } catch (error) {
   console.error('Backend test failed:', { code: error.code, message: error.message, where: error.where });

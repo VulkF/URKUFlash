@@ -43,6 +43,7 @@ flowchart TB
 - **Presentación:** `src/screens`, `src/components` y `src/theme` comparten campos, botones, tarjetas, avisos, estados vacíos y la paleta Urban Tomato.
 - **Dominio:** `src/domain` centraliza etiquetas de estado, transiciones visibles, validaciones y conversión exacta de tarifas a centavos enteros.
 - **Acceso a datos:** `src/repositories` consulta tablas protegidas por RLS y ejecuta RPC para las escrituras. No decide permisos por sí mismo.
+- **Vehículo y equipamiento:** `src/equipment` encapsula tipos, validación, repositorio, formulario propio y tarjetas contextuales. Su edición se monta dentro de Perfil únicamente para un courier autenticado y con capability `equipment`; no participa en registro ni en metadatos Auth.
 - **Backend:** las migraciones en `supabase/migrations` crean restricciones, permisos y lógica transaccional. Los datos privados del destinatario están en una tabla separada.
 
 El cliente contiene únicamente la URL y la clave pública de Supabase. La autorización depende del JWT del usuario y de RLS; una clave pública no concede administración. Las contraseñas las gestiona Supabase Auth. La sesión Android se conserva cifrada mediante SecureStore.
@@ -106,7 +107,7 @@ Las solicitudes mantienen polling15s. V1.3 prepara Realtime para la bandeja con 
 
 ## Límites de seguridad
 
-El cliente nunca aprueba restaurantes, modifica roles ni escribe el historial directamente. Las direcciones y referencias privadas las consulta el propietario y, durante la entrega, el repartidor seleccionado. Los perfiles operativos de terceros se obtienen mediante un RPC que limita los campos y el acceso al teléfono. Los registros finales no tienen acción de eliminación en la aplicación.
+El cliente nunca aprueba restaurantes, modifica roles ni escribe el historial directamente. Las direcciones y referencias privadas están disponibles para el propietario mientras la operación no sea terminal y para el seleccionado durante la entrega activa; ninguno conserva acceso tras entregar o cancelar. Los perfiles operativos de terceros se obtienen mediante un RPC que limita los campos y el acceso al teléfono. Los registros finales no tienen acción de eliminación en la aplicación.
 
 Los diagramas describen la implementación; no constituyen evidencia de que se haya ejecutado el flujo en el proyecto remoto. Las comprobaciones reales y las pendientes se registran en `TESTING.md` y `PROGRESS.md`.
 
@@ -138,3 +139,13 @@ flowchart TB
 El seguimiento conserva solo la última posición y se detiene fuera de primer plano. Intervalo mínimo10s con reducción de escrituras sin movimiento, caducidad y revocación terminal en servidor. La distancia de candidatos es una proyección autorizada sin coordenadas; el destino sigue en la tabla privada.
 
 Haversine representa línea recta; las URLs de navegación no requieren SDK, teselas ni facturación. Bandeja, avisos locales y push remoto son niveles distintos. Expo/FCM no sustituyen Supabase y las credenciales de envío pertenecen al servidor. Ver GEOLOCATION.md, NOTIFICATIONS.md, AUTH_V1_3.md y V1_3_TESTING.md para límites y evidencia.
+
+## Vehículo y equipamiento opcionales — beta.2
+
+El módulo `src/equipment` amplía el perfil existente mediante `EquipmentProfileForm`, `EquipmentPicker` y validaciones propias. `repository.ts` llama a `get_my_vehicle_equipment`, `save_my_vehicle_equipment` y `get_delivery_courier_equipment`. Cada RPC exige identidad esperada; guardar exige además el transporte persistido esperado. El cliente descarta respuestas de otra cuenta y pide guardar un cambio de transporte antes de completar el vehículo. La sección sigue siendo opcional: no condiciona login, postulación ni entrega, y no añade campos a signup.
+
+La migración004 añade `courier_vehicle_details` y `courier_equipment`, ambas con RLS propia y sin escrituras directas del cliente. `get_app_capabilities` incorpora `equipment=true` y schema_version4 conservando las capacidades anteriores y el flag push. Con V1 o003, `equipment` ausente se interpreta comofalse: aparece el aviso de habilitación y el flujo anterior continúa. Las migraciones001/002/003 y las RPC V1 se conservan.
+
+`RequestCourierEquipment` y `VehicleEquipmentCard` muestran al restaurante un resumen ligado a su solicitud real. Marca/modelo/color y tipos/capacidades pueden verse en postulantes; placa y notas libres solo llegan al propio courier o al propietario de **esa solicitud** cuando ese courier fue seleccionado y la entrega permanece activa. OPEN y terminal no heredan ese permiso de otra entrega de la misma pareja. El RPC general `get_operational_profile` mantiene sus campos V1 sin placa; tampoco se incluyen placas o notas en avisos, logs o Auth/JWT.
+
+El cambio de transporte desde APK V1 invalida el vehículo anterior y el maletero incompatible mediante flags, sin borrar sus datos ni bloquear la RPC anterior. Los portables compatibles se conservan y no se inventa NONE. Estas declaraciones no son una verificación administrativa. Contratos, reglas y evidencia local en [Modelo de vehículo y equipamiento](COURIER_VEHICLE_EQUIPMENT_DATA_MODEL.md). La validación del esquema en PostgreSQL embebido no acredita integración alojada ni uso de esta sección en teléfonos reales;003/004 siguen pendientes de autorización y aplicación remota.

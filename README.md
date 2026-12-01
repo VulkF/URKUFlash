@@ -25,11 +25,13 @@ npm.cmd run test:backend
 npm.cmd run build:android
 ```
 
-V1.0 permanece en dist/URKUFlash-v1.0.apk y en artifacts/backups/v1.0-20261201/, con etiqueta Git backup/v1.0-20261201. El desarrollo nuevo ocurre exclusivamente en feature/v1.3-location-notifications. APKnuevo generado y verificado: dist/URKUFlash-v1.3.apk, versión1.3.0-beta.1/code13, tres arquitecturas, misma firma y bienvenida ejecutada en emulador sinMetro. Consulta [PROGRESS.md](PROGRESS.md) y [pruebasV1.3](docs/V1_3_TESTING.md) para límites y aceptación real pendiente.
+V1.0 permanece en dist/URKUFlash-v1.0.apk y en artifacts/backups/v1.0-20261201/, con etiqueta Git backup/v1.0-20261201. El desarrollo nuevo ocurre exclusivamente en feature/v1.3-location-notifications. APK actualizado generado y verificado: dist/URKUFlash-v1.3.apk, versión **1.3.0-beta.2 / code14**, tres arquitecturas, misma firma y bienvenida ejecutada en emulador sin Metro. La beta.1 anterior también está respaldada con etiqueta backup/v1.3-beta.1-20261201. Consulta [PROGRESS.md](PROGRESS.md) y [pruebas V1.3](docs/V1_3_TESTING.md) para límites y aceptación real pendiente.
 
-La ampliación prepara GPS opcional foreground, coordenadas manuales, Haversine aproximado, navegación externa, seguimiento consentido y bandeja persistente con avisos Android locales. Push remoto depende de Expo/EAS/FCM, todavía sin configurar. Frente al backendV1 se conservan las operaciones anteriores y las funciones nuevas esperan habilitación. **No aplicar migraciones ni modificar Auth/RLS remoto mientras el usuario pruebaV1.0 y no autorice integración.**
+La ampliación prepara GPS opcional foreground, coordenadas manuales, Haversine aproximado, navegación externa, seguimiento consentido y bandeja persistente con avisos Android locales. Añade vehículo y Mi equipamiento opcionales al perfil del courier, con placa protegida por entrega activa. Push remoto depende de Expo/EAS/FCM, todavía sin configurar. Frente al backendV1 se conservan las operaciones anteriores y las funciones nuevas esperan habilitación. **El usuario reportó pruebasV1.0 satisfactorias; todavía debe revisar y autorizar los cambios remotos antes de aplicar migraciones o modificar Auth/RLS.**
 
 Consulta [requisitosV1.3](docs/V1_3_REQUIREMENTS.md), [ubicación](docs/GEOLOCATION.md), [notificaciones](docs/NOTIFICATIONS.md), [autenticación](docs/AUTH_V1_3.md) y [aceptaciónV1.3](docs/V1_3_TESTING.md). No se presenta una prueba SQL local como flujo alojado o GPS/push físico.
+
+El [módulo de vehículo/equipamiento](docs/COURIER_EQUIPMENT.md) forma parte de V1.3. Consulta los [cambios remotos propuestos](docs/REMOTE_CHANGE_REVIEW.md):003ubicación/avisos y004identificación/equipamiento, aún sin desplegar.
 
 ## Seguridad y funcionamiento
 

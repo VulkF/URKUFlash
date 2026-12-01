@@ -45,7 +45,7 @@ select set_config('request.jwt.claim.sub','42000000-0000-4000-8000-000000000002'
 select public.set_availability(true);
 select pg_temp.assert_true((select count(*)=0 from public.courier_locations),'Other courier cannot read raw locations');
 select set_config('request.jwt.claim.sub','41000000-0000-4000-8000-000000000001',true);
-select pg_temp.assert_true(public.get_app_capabilities()->>'schema_version'='3','Capabilities report compatible V1.3 schema');
+select pg_temp.assert_true((public.get_app_capabilities()->>'schema_version')::integer>=3,'Capabilities report compatible V1.3 schema');
 select pg_temp.assert_true(public.get_app_capabilities()->>'push'='false','Capabilities never claim external push configuration verified');
 select public.set_restaurant_location(auth.uid(),-0.4,-78.16,5);
 select pg_temp.expect_error($cmd$select public.set_restaurant_location('41000000-0000-4000-8000-000000000002',0,0,5)$cmd$,'42501');

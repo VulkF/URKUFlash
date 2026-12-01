@@ -1,8 +1,10 @@
-﻿# URKUFlash — instrucciones permanentes
+# URKUFlash — instrucciones permanentes
 
 La especificación autorizada completa está en docs/PROJECT_BRIEF.md. Consultar PROGRESS.md para continuar sin repetir trabajo.
 
 Actualización autorizada V1.3 (2026-12-01): docs/V1_3_REQUIREMENTS.md. Trabajar solo en feature/v1.3-location-notifications. GPS foreground y notificaciones/FCM están ahora autorizados; Firebase solo transporte push. No modificar Supabase remoto ni Auth/RLS de producción hasta autorización posterior del usuario. Preservar dist/URKUFlash-v1.0.apk y usar nuevo dist/URKUFlash-v1.3.apk; si depende de configuración externa pendiente, versionar V1.3-beta. Las migraciones existentes son inmutables.
+
+Ampliación del courier: docs/COURIER_EQUIPMENT_REQUIREMENTS.md. Vehículo/equipo declarados opcionales en perfil autenticado; placa solo self y propietario de esa asignación activa mediante proyección contextual, nunca RPC pública/general ni metadata de registro. Usuario reporta pruebas V1.0 satisfactorias; cambios remotos todavía requieren revisión y autorización expresa. Migración 004 nueva, 001/002/003 inmutables. Entregable local actual: V1.3-beta.2/code14; consultar docs/REMOTE_CHANGE_REVIEW.md antes de integrar 003/004. Pruebas físicas del módulo pendientes.
 
 - Android real, Expo SDK 58, React Native, TypeScript y Supabase. Advanced Programming, Yachay Tech; mercado inicial Urcuquí y Yachay.
 - Entrada real expo-router/entry, rutas en src/app; no App.tsx de plantilla. `npm.cmd run check` verifica tipos, lint, dominio y SQL local. El backend alojado está configurado; nunca reaplicar initial sobre un esquema existente: crear migraciones incrementales.

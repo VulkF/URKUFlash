@@ -135,3 +135,5 @@ El runner local verifica reglas y restricciones secuenciales sobre PostgreSQL em
 ## Ampliación V1.3 preparada localmente
 
 `supabase/migrations/202612010003_location_notifications.sql` añade ubicación opcional, consentimientos, bandeja persistente, dispositivos y outbox privado sin cambiar las firmas RPC V1 ni las migraciones001/002. **No está aplicada al proyecto alojado**; su despliegue requiere la autorización posterior del usuario. El contrato, diagrama y límites están en [Modelo de ubicación y notificaciones V1.3](LOCATION_NOTIFICATIONS_DATA_MODEL.md).
+
+La ampliación opcional de vehículo/equipamiento se prepara en `202612010004_courier_vehicle_equipment.sql`, también sin aplicación remota. Añade dos tablas propias, invalidación no destructiva ante cambios de transporte y proyección de placa limitada a la solicitud asignada activa. Contratos y evidencia en [Modelo de vehículo y equipamiento](COURIER_VEHICLE_EQUIPMENT_DATA_MODEL.md).
