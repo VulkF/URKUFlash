@@ -131,3 +131,7 @@ Los cambios de flujo requieren correo confirmado consultado en `auth.users`, sin
 Publicar bloquea la fila de aprobación del restaurante. Postular y seleccionar bloquean primero la solicitud y después el perfil del repartidor. Retirar, cancelar y avanzar bloquean la solicitud antes de cambiar el estado. Así, dos selecciones de una misma solicitud se serializan, y selecciones de solicitudes distintas para el mismo repartidor se serializan por su fila. El índice parcial proporciona una segunda barrera a la doble asignación.
 
 El runner local verifica reglas y restricciones secuenciales sobre PostgreSQL embebido. La prueba simultánea con varias conexiones al Supabase real permanece separada y debe registrarse con sus resultados reales.
+
+## Ampliación V1.3 preparada localmente
+
+`supabase/migrations/202612010003_location_notifications.sql` añade ubicación opcional, consentimientos, bandeja persistente, dispositivos y outbox privado sin cambiar las firmas RPC V1 ni las migraciones001/002. **No está aplicada al proyecto alojado**; su despliegue requiere la autorización posterior del usuario. El contrato, diagrama y límites están en [Modelo de ubicación y notificaciones V1.3](LOCATION_NOTIFICATIONS_DATA_MODEL.md).

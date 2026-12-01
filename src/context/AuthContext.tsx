@@ -5,6 +5,9 @@ import { supabase } from '../services/supabase';
 import { getErrorMessage } from '../domain/errors';
 import type { Account } from '../models/types';
 import { readAccount } from '../repositories/accountRepository';
+import { parseAuthLink } from '../domain/authLink';
+import { stopLocationSharingForSignOut } from '../location/locationService';
+import { prepareNotificationSignOut } from '../notifications/native';
 
 interface AuthState {
   session: Session | null;
@@ -74,23 +77,23 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const handleLink = async (url: string) => {
       if (processedLinks.current.has(url)) return;
       try {
-        if (!url.startsWith('urkuflash://auth/')) return;
+        const link = parseAuthLink(url);
+        if (!link) return;
         processedLinks.current.add(url);
-        const parsed = new URL(url.replace('#', '?'));
-        const params = parsed.searchParams;
-        if (params.get('error_description')) throw new Error(params.get('error_description')!);
-        const recovery = parsed.pathname.includes('reset-password') || params.get('type') === 'recovery';
-        const code = params.get('code');
-        if (code) {
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+        if (link.mode === 'code') {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(link.code);
           if (exchangeError) throw exchangeError;
-          if (recovery) setRecovery(true);
-        } else if (params.get('access_token') && params.get('refresh_token')) {
-          const { error: tokenError } = await supabase.auth.setSession({ access_token: params.get('access_token')!, refresh_token: params.get('refresh_token')! });
+          if (link.recovery) setRecovery(true);
+        } else if (link.mode === 'tokens') {
+          const { error: tokenError } = await supabase.auth.setSession({ access_token: link.accessToken, refresh_token: link.refreshToken });
           if (tokenError) throw tokenError;
-          if (recovery) setRecovery(true);
+          if (link.recovery) setRecovery(true);
         }
-      } catch (cause) { setError(`No se pudo validar el enlace. ${getErrorMessage(cause)}`); }
+      } catch (cause) {
+        // An interrupted exchange can be retried by reopening the same link.
+        processedLinks.current.delete(url);
+        setError(`No se pudo validar el enlace. ${getErrorMessage(cause)}`);
+      }
     };
     void Linking.getInitialURL().then((url) => { if (url) void handleLink(url); }).catch((cause) => setError(getErrorMessage(cause)));
     const subscription = Linking.addEventListener('url', ({ url }) => { void handleLink(url); });
@@ -98,11 +101,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   const signOut = useCallback(async () => {
+    stopLocationSharingForSignOut();
+    if (userId) await prepareNotificationSignOut(userId);
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) throw signOutError;
     setAccount(null);
     setRecovery(false);
-  }, []);
+  }, [userId]);
 
   return <AuthContext.Provider value={{ session, account, loading: !initialized || Boolean(userId && !account && !error), error, isRecovery, refreshAccount, signOut, finishRecovery: () => setRecovery(false) }}>{children}</AuthContext.Provider>;
 }

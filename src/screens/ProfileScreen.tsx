@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,9 +10,23 @@ import { transportLabels } from '../domain/delivery';
 import { ProfileUpdate, Transport } from '../models/types';
 import { BackHeader, Badge, Button, Card, commonStyles, Field, Notice, Screen, SectionHeading } from '../components/ui';
 import { colors } from '../theme/theme';
+import Constants from 'expo-constants';
+import { useCapabilities } from '../context/CapabilitiesContext';
+import { LocationField } from '../location/LocationField';
+import { LocationControls } from '../location/LocationControls';
+import { coordinatesFromNullable, locationInputFromPoint, readLocationInput } from '../location/geo';
+import { locationRepository } from '../location/locationRepository';
+import { NotificationPreferencesCard } from '../notifications/components';
 
 export function ProfileScreen({ embedded = false }: { embedded?: boolean }) {
   const { account, session, refreshAccount, signOut } = useAuth();
+  const ownerId = account?.profile.id;
+  const mounted = useRef(true);
+  const currentOwner = useRef(ownerId);
+  useLayoutEffect(() => { currentOwner.current = ownerId; }, [ownerId]);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const capabilities = useCapabilities();
+  const [businessLocation, setBusinessLocation] = useState(() => locationInputFromPoint(coordinatesFromNullable(account?.restaurant?.latitude, account?.restaurant?.longitude), account?.restaurant?.location_accuracy_m ?? null, account?.restaurant?.location_updated_at ?? null));
   const [fullName, setFullName] = useState(account?.profile.full_name ?? '');
   const [phone, setPhone] = useState(account?.profile.phone ?? '');
   const [businessName, setBusinessName] = useState(account?.restaurant?.business_name ?? '');
@@ -28,6 +42,9 @@ export function ProfileScreen({ embedded = false }: { embedded?: boolean }) {
   const isRestaurant = account?.profile.role === 'RESTAURANT';
   const approval = account?.restaurant?.approval_status;
   async function save() {
+    const expectedOwner = ownerId;
+    const stillOwned = () => mounted.current && !!expectedOwner && currentOwner.current === expectedOwner;
+    if (!stillOwned() || !expectedOwner) return;
     setError(''); setSuccess('');
     if (fullName.trim().length < 3) { setError('Escribe nombres y apellidos completos.'); return; }
     if (!isValidPhone(phone)) { setError('Escribe un teléfono válido de 7 a 15 dígitos.'); return; }
@@ -36,9 +53,19 @@ export function ProfileScreen({ embedded = false }: { embedded?: boolean }) {
     if (!isRestaurant && sector.trim().length < 2) { setError('Indica tu sector habitual de operación.'); return; }
     const update: ProfileUpdate = { full_name: fullName.trim(), phone: phone.trim(), ...(isRestaurant ? { business_name: businessName.trim(), address: address.trim(), ruc: ruc.trim(), description: description.trim() } : { transport, sector: sector.trim() }) };
     setBusy(true);
-    try { await deliveryRepository.updateProfile(update); await refreshAccount(); setSuccess('Tus datos se guardaron correctamente.'); }
-    catch (err) { setError(getErrorMessage(err)); }
-    finally { setBusy(false); }
+    try {
+      const fix = isRestaurant && capabilities.location ? readLocationInput(businessLocation) : null;
+      await deliveryRepository.updateProfile(update);
+      if (!stillOwned()) return;
+      if (isRestaurant && capabilities.location) {
+        try { await locationRepository.setRestaurantLocation(expectedOwner, fix); }
+        catch (cause) { if (!stillOwned()) return; await refreshAccount(); if (!stillOwned()) return; throw new Error(`Los datos del perfil se guardaron, pero no pudimos guardar la ubicación. ${getErrorMessage(cause)}`); }
+      }
+      if (!stillOwned()) return;
+      await refreshAccount(); if (stillOwned()) setSuccess('Tus datos se guardaron correctamente.');
+    }
+    catch (err) { if (stillOwned()) setError(getErrorMessage(err)); }
+    finally { if (stillOwned()) setBusy(false); }
   }
   async function updateAvailability(value: boolean) {
     setAvailabilityBusy(true); setError('');
@@ -60,7 +87,8 @@ export function ProfileScreen({ embedded = false }: { embedded?: boolean }) {
     {isRestaurant ? <>
       <SectionHeading title="Datos del establecimiento" />
       <Field label="Nombre comercial" value={businessName} onChangeText={setBusinessName} maxLength={120} />
-      <Field label="Dirección del establecimiento" value={address} onChangeText={setAddress} multiline maxLength={500} />
+      <Field label="Dirección del establecimiento" value={address} onChangeText={(value) => { setAddress(value); setBusinessLocation(locationInputFromPoint(null)); }} multiline maxLength={500} />
+      {capabilities.location ? <LocationField title="GPS del establecimiento" value={businessLocation} onChange={setBusinessLocation} helper="Guarda las coordenadas de tu establecimiento para facilitar la recogida. También puedes ingresarlas manualmente; si cambias la dirección, vuelve a confirmarlas." /> : <Notice tone="muted">La ubicación GPS está pendiente de habilitación. Tu perfil y las direcciones escritas siguen disponibles.</Notice>}
       <Field label="RUC (opcional)" value={ruc} onChangeText={setRuc} keyboardType="number-pad" maxLength={13} />
       <Field label="Descripción breve (opcional)" value={description} onChangeText={setDescription} multiline maxLength={1000} />
       <Notice>Los cambios de identificación comercial, como nombre, dirección o RUC, requieren una nueva revisión administrativa antes de publicar solicitudes.</Notice>
@@ -68,11 +96,13 @@ export function ProfileScreen({ embedded = false }: { embedded?: boolean }) {
       <SectionHeading title="Tu forma de moverte" />
       <View style={styles.transportGrid}>{(Object.keys(transportLabels) as Transport[]).map((value) => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: transport === value }} onPress={() => setTransport(value)} style={[styles.transport, transport === value && styles.transportSelected]}><Text style={[styles.transportLabel, transport === value && { color: colors.primary }]}>{transportLabels[value]}</Text>{transport === value ? <Ionicons name="checkmark-circle" size={18} color={colors.primary} /> : null}</Pressable>)}</View>
       <Field label="Sector habitual de operación" value={sector} onChangeText={setSector} placeholder="Ej. Urcuquí centro, Yachay" maxLength={120} />
+      <LocationControls />
     </>}
     {error ? <Notice tone="danger">{error}</Notice> : null}{success ? <Notice tone="success">{success}</Notice> : null}
     <Button title="Guardar cambios" icon="checkmark-outline" loading={busy} onPress={() => void save()} />
+    <NotificationPreferencesCard />
     <Button title="Cerrar sesión" icon="log-out-outline" variant="ghost" onPress={confirmSignOut} />
-    <Text style={[commonStyles.caption, { textAlign: 'center' }]}>URKUFlash · v1.0.0{ '\n' }Conectamos negocios. Movemos entregas.</Text>
+    <Badge label="Versión beta" tone="warning" /><Text style={[commonStyles.caption, { textAlign: 'center' }]}>URKUFlash · {Constants.expoConfig?.version ?? '1.3-beta'}{ '\n' }Conectamos negocios. Movemos entregas.{ '\n' }Ubicación y avisos sujetos a habilitación. Seguimiento solo en primer plano.</Text>
   </View>;
   return embedded ? content : <Screen>{content}</Screen>;
 }

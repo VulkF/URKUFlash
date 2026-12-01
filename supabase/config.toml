@@ -31,3 +31,8 @@ secure_password_change = true
 
 [realtime]
 enabled = true
+
+# Only this server-to-server worker bypasses the JWT gateway. Its handler
+# independently checks a private dispatch secret before any database access.
+[functions.dispatch-push]
+verify_jwt = false

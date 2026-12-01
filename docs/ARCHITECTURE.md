@@ -102,10 +102,39 @@ Los botones se muestran según el estado, pero la base de datos verifica cada tr
 
 El MVP usa consultas periódicas cada 15 segundos cuando la pantalla está enfocada y la aplicación está en primer plano. También permite deslizar para actualizar, refresca al volver a la aplicación y consulta nuevamente después de cada escritura. Las respuestas de lecturas anteriores no deben sobrescribir una lectura más reciente.
 
-Supabase Realtime queda como mejora posterior; el funcionamiento entre dispositivos depende de la base de datos central y de conexión a Internet. No hay cola de escrituras sin conexión ni datos de demostración que sustituyan al backend.
+Las solicitudes mantienen polling15s. V1.3 prepara Realtime para la bandeja con polling15s de respaldo; el funcionamiento entre dispositivos depende de la base central e Internet. No hay cola offline de escrituras de negocio ni datos de demostración que sustituyan al backend.
 
 ## Límites de seguridad
 
 El cliente nunca aprueba restaurantes, modifica roles ni escribe el historial directamente. Las direcciones y referencias privadas las consulta el propietario y, durante la entrega, el repartidor seleccionado. Los perfiles operativos de terceros se obtienen mediante un RPC que limita los campos y el acceso al teléfono. Los registros finales no tienen acción de eliminación en la aplicación.
 
 Los diagramas describen la implementación; no constituyen evidencia de que se haya ejecutado el flujo en el proyecto remoto. Las comprobaciones reales y las pendientes se registran en `TESTING.md` y `PROGRESS.md`.
+
+## Ampliación V1.3-beta
+
+La migración003 se prepara localmente y requiere autorización posterior de despliegue. El APK detecta get_app_capabilities; frente a backendV1 conserva las operaciones originales y muestra las nuevas como pendientes de habilitación.
+
+```mermaid
+flowchart TB
+  Auth[AuthProvider / SecureStore / PKCE] --> Caps[CapabilitiesProvider]
+  Caps --> Geo[LocationProvider / expo-location]
+  Caps --> Inbox[NotificationProvider / bandeja y badge]
+  Geo --> Consent[Permiso Android / consentimiento]
+  Consent --> Active[Una suscripción foreground / entrega activa]
+  Active --> GeoRPC[RPC / expected user / última posición / TTL]
+  GeoRPC --> DB[(Supabase / RLS)]
+  Workflow[RPCV1 conservadas / creaciónV1.3 atómica] --> DB
+  DB --> Events[Triggers válidos / claves únicas]
+  Events --> Notifications[Bandeja persistente por usuario]
+  Notifications --> Inbox
+  Inbox --> Local[Avisos Android foreground opt-in]
+  Events --> Queue[Outbox privado por dispositivo]
+  Queue --> Edge[Edge Function / servidor / leases]
+  Edge --> Expo[Expo Push Service]
+  Expo --> FCM[FCM / configuración externa pendiente]
+  Geo --> Nav[Navegación externa / sin SDK de mapas]
+```
+
+El seguimiento conserva solo la última posición y se detiene fuera de primer plano. Intervalo mínimo10s con reducción de escrituras sin movimiento, caducidad y revocación terminal en servidor. La distancia de candidatos es una proyección autorizada sin coordenadas; el destino sigue en la tabla privada.
+
+Haversine representa línea recta; las URLs de navegación no requieren SDK, teselas ni facturación. Bandeja, avisos locales y push remoto son niveles distintos. Expo/FCM no sustituyen Supabase y las credenciales de envío pertenecen al servidor. Ver GEOLOCATION.md, NOTIFICATIONS.md, AUTH_V1_3.md y V1_3_TESTING.md para límites y evidencia.

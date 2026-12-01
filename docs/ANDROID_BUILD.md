@@ -1,5 +1,7 @@
 # Compilación Android
 
+La versión en desarrollo actual es **1.3.0-beta.1 (versionCode13)**. El nuevo entregable es `dist/URKUFlash-v1.3.apk`; `dist/URKUFlash-v1.0.apk` permanece preservado. V1.3 sigue funcionando con el backendV1.0 y muestra las funciones nuevas como pendientes hasta la integración autorizada. Push remoto requiere configuración externa; consultar `NOTIFICATIONS.md`.
+
 URKUFlash usa Expo SDK 58, React Native 0.88.1, React 19.3, Android Gradle Plugin 9.2.1 y Gradle Wrapper 9.4.1. La configuración nativa se genera desde `app.json` y `plugins/withReleaseSigning.js`; no se requiere mantener Android manualmente. Identificador de aplicación: `ec.urkuflash.app`. Enlaces de autenticación: `urkuflash://`.
 
 ## Requisitos
@@ -21,7 +23,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\build-android.ps
 
 El script ejecuta prebuild Android sin borrar el directorio, configura `local.properties`, genera una firma interna local si aún no existe y ejecuta `app:assembleRelease`. Las arquitecturas predeterminadas son arm64-v8a, armeabi-v7a y x86_64. El APK incluye bundle JavaScript compilado con Hermes y no necesita Expo Go, Metro ni una computadora encendida. Sí necesita Internet para Supabase.
 
-Salida esperada cuando la compilación termine correctamente: `dist/URKUFlash-v1.0.apk`. El script solo copia ese archivo si Gradle produjo el APK y después verifica estructura, firma y bundle. La existencia del script no demuestra que el APK ya se haya generado: consultar `PROGRESS.md` para el resultado ejecutado.
+Salida actual esperada cuando la compilación termine correctamente: `dist/URKUFlash-v1.3.apk`. El script obtiene versión/code de `app.json`, verifica el APK generado **antes** de copiarlo, compara el certificado con V1.0 y comprueba las ABI solicitadas. Rechaza sobrescribir el APKV1.0 preservado y crear otra identidad de firma si falta el keystore anterior. Conserva copias de betas/logs anteriores y genera un archivo `.sha256`. La existencia del script no demuestra que el APK ya se haya generado: consultar `PROGRESS.md`.
 
 Logs locales: `artifacts/build/release.log`. Caché Gradle: `.local/gradle/`. Ambos se excluyen de Git.
 
@@ -50,10 +52,12 @@ El plugin de prebuild sustituye la configuración release que la plantilla vincu
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\verify-apk.ps1
 adb devices -l
-adb install -r dist\URKUFlash-v1.0.apk
+adb install -r dist\URKUFlash-v1.3.apk
 ```
 
-La verificación comprueba `AndroidManifest.xml`, `assets/index.android.bundle`, bibliotecas React Native y arquitecturas, firma con `apksigner`, rechazo de la firma Android Debug, ausencia de `debuggable`, package y versión correctos, permisos mínimos y SHA-256. Se bloquean permisos de almacenamiento, superposición, vibración, micrófono y ubicación porque el MVP no los necesita. No equivale a una prueba funcional en teléfono. Para esta última se debe abrir el APK sin Metro y completar el flujo con cuentas reales y correo confirmado, más aprobación del restaurante.
+La verificación comprueba `AndroidManifest.xml`, `assets/index.android.bundle`, bibliotecas React Native y arquitecturas, firma con `apksigner`, rechazo de Android Debug, ausencia de `debuggable`, package/versión correctos, certificado idéntico a V1.0, permisos mínimos y SHA-256. V1.3 permite ubicación foreground y notificaciones; prohíbe ubicación background, foreground service de ubicación, alarmas exactas, almacenamiento, superposición, vibración y micrófono. No equivale a una prueba funcional en teléfono. Para esta última se debe abrir el APK sin Metro y completar el flujo con cuentas reales y correo confirmado, más aprobación del restaurante.
+
+Para verificar el APKV1.0 preservado con el script versionado, usar `-ApkPath dist\URKUFlash-v1.0.apk -ExpectedVersion 1.0.0 -ExpectedVersionCode 1`. Este modo es de lectura; no recompila ni modifica V1.0. El verificador acepta los formatos de certificado de apksigner antiguo y actual (`Signer #1` / `V2 Signer:`).
 
 Durante la primera compilación de comprobación, previa a bloquear permisos de plantilla, se puede inspeccionar ese APK con `-AllowLegacyTemplatePermissions`; se advierte que es una versión de comprobación. El APK final debe pasar sin esa opción.
 

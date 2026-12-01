@@ -1,5 +1,7 @@
 # Evidencia de pruebas
 
+Para el resultado de la actualización del2026-12-01, consultar [V1.3-beta](V1_3_TESTING.md). Lo siguiente conserva el registro históricoV1.0; sus pendientes no se convierten automáticamente en aprobados por los tests locales nuevos.
+
 Fecha de sesión: 2026-11-24, zona del usuario America/Bogota. No hay resultados de usuarios reales inventados.
 
 | Comprobación ejecutada | Resultado |

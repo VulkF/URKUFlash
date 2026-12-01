@@ -1,4 +1,4 @@
-# URKUFlash
+# URKUFlash — V1.3-beta
 
 Conectamos negocios. Movemos entregas.
 
@@ -25,7 +25,11 @@ npm.cmd run test:backend
 npm.cmd run build:android
 ```
 
-El APK autónomo está en dist/URKUFlash-v1.0.apk, con firma interna y tres arquitecturas. La bienvenida pasó en teléfono y emulador. El registro/correo real sigue en diagnóstico; revisa [PROGRESS.md](PROGRESS.md) para la evidencia y aceptación pendiente.
+V1.0 permanece en dist/URKUFlash-v1.0.apk y en artifacts/backups/v1.0-20261201/, con etiqueta Git backup/v1.0-20261201. El desarrollo nuevo ocurre exclusivamente en feature/v1.3-location-notifications. APKnuevo generado y verificado: dist/URKUFlash-v1.3.apk, versión1.3.0-beta.1/code13, tres arquitecturas, misma firma y bienvenida ejecutada en emulador sinMetro. Consulta [PROGRESS.md](PROGRESS.md) y [pruebasV1.3](docs/V1_3_TESTING.md) para límites y aceptación real pendiente.
+
+La ampliación prepara GPS opcional foreground, coordenadas manuales, Haversine aproximado, navegación externa, seguimiento consentido y bandeja persistente con avisos Android locales. Push remoto depende de Expo/EAS/FCM, todavía sin configurar. Frente al backendV1 se conservan las operaciones anteriores y las funciones nuevas esperan habilitación. **No aplicar migraciones ni modificar Auth/RLS remoto mientras el usuario pruebaV1.0 y no autorice integración.**
+
+Consulta [requisitosV1.3](docs/V1_3_REQUIREMENTS.md), [ubicación](docs/GEOLOCATION.md), [notificaciones](docs/NOTIFICATIONS.md), [autenticación](docs/AUTH_V1_3.md) y [aceptaciónV1.3](docs/V1_3_TESTING.md). No se presenta una prueba SQL local como flujo alojado o GPS/push físico.
 
 ## Seguridad y funcionamiento
 

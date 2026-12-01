@@ -3,5 +3,5 @@
   "compilerOptions": {
     "strict": true
   },
-  "exclude": ["node_modules", ".bootstrap", "tests", "android", "dist"]
+  "exclude": ["node_modules", ".bootstrap", "tests", "android", "dist", "supabase/functions"]
 }
