@@ -17,6 +17,8 @@ npm.cmd run start
 
 Para Android real y enlaces de correo utiliza una compilación propia, no Expo Go. Sigue [configuración Supabase](docs/SUPABASE_SETUP.md) y [compilación Android](docs/ANDROID_BUILD.md). Las claves públicas publishable y anon compatibles se colocan en EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Nunca uses service_role.
 
+Para reabrir el simulador de la presentación, haz doble clic en **[Abrir-URKUFlash.cmd](Abrir-URKUFlash.cmd)**. Reutiliza el Android virtual existente, conserva sus cuentas/datos y abre la app instalada; no necesita Metro ni recompilar el APK. El inicio puede tardar unos segundos.
+
 ```powershell
 npm.cmd run typecheck
 npm.cmd run lint
