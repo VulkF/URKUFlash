@@ -12,9 +12,9 @@ Tenemos una restricción de tiempo considerable. El objetivo es obtener una prim
 
 No quiero únicamente explicaciones, ejemplos o fragmentos de código. Quiero que trabajes directamente sobre los archivos del proyecto, ejecutes comandos, instales dependencias necesarias, realices pruebas, resuelvas errores y generes la aplicación.
 
-Directorio de trabajo:
+Directorio de trabajo (ruta de ejemplo sin datos personales):
 
-C:\Users\Syong\URKUFlash
+C:\proyectos\URKUFlash
 
 Entorno disponible:
 

@@ -1,7 +1,7 @@
 # URKUFlash — progreso
 
 ## 2026-11-24 — Fase 0: entorno y proyecto
-- Directorio confirmado: C:\Users\Syong\URKUFlash. Vacío al inicio; sin trabajo previo que preservar.
+- Directorio local del proyecto confirmado (ruta personal omitida). Vacío al inicio; sin trabajo previo que preservar.
 - Detectados: Node 24.22.3, npm 11.19.1, Git 2.56.0.windows.4, Microsoft OpenJDK 17.0.21.1, Android SDK y adb.
 - `rg` no está en PATH; se usarán herramientas nativas como alternativa.
 - Creados AGENTS.md y PROGRESS.md; solicitado URL y clave pública Supabase sin secretos administrativos.
@@ -172,3 +172,10 @@
 - Usuario solicita reabrir el simulador y mostrar dos roles para compartir pantalla sin un segundo celular. Se reabrió de forma visible el AVD Medium_Phone_API_37.0, sin wipe/copia de userdata ni cambios Supabase. Bootcompleted1, app1.3.0-beta.2/code14 instalada y MainActivity abierta/reutilizada con Statusok. No se reinstaló ni se borró la sesión.
 - Creado Abrir-URKUFlash.cmd → scripts/open-emulator.ps1 para doble clic. Busca el AVD por su nombre/serial, ignora el teléfono, conserva datos, espera arranque con plazo y abre únicamente la app existente. AST/formato aprobados; prueba real de reutilización exit0. La primera prueba detectó un fallo CRCRLF en la lectura de avd name: se corrigió Trim/split y el emulador rechazó el intento duplicado sin afectar la instancia original.
 - Recursos medidos:16GBnominales(15,23GiB), emulador~4,2GB y~1,5GB libres. Se explicó que dos emuladores pueden afectar fluidez y se ofreció reflejar el celular junto al emulador; se espera preferencia/conexión antes de configurar una segunda ventana. No se creó un segundo AVD ni instaló software de espejo todavía.
+
+## 2026-12-01 — preparación para publicación académica
+
+- Ampliado .gitignore para firmas, credenciales locales, respaldos, archivos comprimidos y temporales adicionales. Comprobación real sin crear archivos:70 casos sensibles excluidos,8 rutas de código/configuración permitidas y169 archivos versionados sin exclusiones accidentales; migraciones y .env.example permanecen visibles.
+- Anonimizadas las rutas personales de Windows en este documento y docs/PROJECT_BRIEF.md. Los commits anteriores conservan sus contenidos originales; no se reescribe el historial ni se mueven etiquetas.
+- La auditoría del contenido versionado y del historial de ramas/etiquetas no detectó credenciales privadas ni datos reales de usuarios. Los archivos privados locales siguen fuera de Git; no se debe distribuir una copia completa de la carpeta de trabajo.
+- APK V1.0 y V1.3 con hashes originales comprobados. Esta preparación modifica únicamente .gitignore y estos dos documentos; sin cambios funcionales, operaciones Supabase ni publicación en GitHub.

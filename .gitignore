@@ -13,10 +13,15 @@ expo-env.d.ts
 .kotlin/
 *.orig.*
 *.jks
+*.keystore
+*.jceks
 *.p8
 *.p12
+*.pfx
 *.key
 *.mobileprovision
+keystore.properties
+key.properties
 
 # Metro
 .metro-health-check*
@@ -41,6 +46,50 @@ artifacts/
 google-services.json
 *firebase-adminsdk*.json
 *service-account*.json
+*serviceAccount*.json
+*service_account*.json
+signing.json
+credentials.json
+.envrc
+.npmrc
+
+# Database backups and local archives (keep SQL migrations versioned)
+backups/
+*.dump
+*.backup
+*.sql.gz
+*.sql.bz2
+*.sql.xz
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+
+# Build caches, logs and editor temporary files
+.gradle/
+build/
+coverage/
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+/supabase/.temp/
+/supabase/.branches/
 
 # typescript
 *.tsbuildinfo
