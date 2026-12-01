@@ -72,4 +72,11 @@
 - Nueva release multiABI con el ajuste de red APROBADA en1m23s (554tareas,49ejecutadas/505cacheadas). Verificador de firma/bundle/versión/ABIs/permisos aprobado. dist/URKUFlash-v1.0.apk:72.520.096bytes, SHA256:56CD7EDCE1F228D6F507B177F88E5A25F7851853265BE1F5774C8E7849B4AEFC.
 - APK actualizado copiado al teléfono porUSB como Download/URKUFlash-v1.0-actualizado.apk; instalación manual pendiente del usuario. Emulador actualizado conSuccess; arranqueCOLDok y bienvenida observada en artifacts/device/emulator-auth-timeout-update.png, sinMetro.
 - Check final completo aprobado: TypeScript, ESLint,14/14testsNode y72assertionsSQL. La prueba de red en Node y el arranque nativo no acreditan envío SMTP exitoso.
-- Sigue pendiente mensaje Auth.error del intento07:06:38UTC y comprobación real de recepción/confirmación. No se ha declarado solucionado SMTP ni completado el flujo del MVP.
+- Usuario aportó el Auth.error auténtico: `SMTP 535 5.7.8 Username and Password not accepted`, con `error_code=unexpected_failure`. Causa confirmada del fallo de envío: Gmail rechaza la autenticación con las credenciales SMTP configuradas.
+- Todavía no se ha corregido la credencial SMTP ni demostrado envío, recepción o confirmación real. El propietario debe guardar la corrección directamente en Supabase sin compartir secretos. No se ha declarado solucionado SMTP ni completado el flujo del MVP.
+
+## Registro informado y aprobación administrativa
+- Posteriormente el usuario informa que ya puede crear el emprendimiento sin errores y que la app muestra «Aprobación pendiente». Se registra ese avance; no se ha observado por separado la recepción del correo, el enlace ni la aprobación del negocio.
+- Nueva comprobación pública alojada: auth/settings200, emailEnabled=true, emailAutoConfirmed=false; SELECT anónimo delivery_requests401/42501 esperado. No se enviaron correos ni crearon cuentas desde herramientas.
+- Aprobación manual: Table Editor → restaurant_profiles → fila del negocio → approval_status=APPROVED → guardar. Después Inicio en Android y deslizar hacia abajo para actualizar. No se aprobó ninguna fila desde herramientas.
+- No existe aviso por correo al administrador para altas de restaurantes en esta versión; el Gmail SMTP es el remitente de los mensajes Auth. Confirmación de correo y aprobación comercial son pasos independientes.

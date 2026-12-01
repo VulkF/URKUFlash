@@ -14,13 +14,13 @@ Fecha de sesión: 2026-11-24, zona del usuario America/Bogota. No hay resultados
 | SELECT remoto anónimo delivery_requests | 401/42501 esperado: acceso denegado |
 | Migración remota001 y redirects | Usuario informó ejecución sin errores en SQL Editor; no se validó el esquema con una sesión administrativa de pruebas |
 | Migración remota002 | Usuario informó Success. No rows returned; conserva datos y revoca direcciones para ambos tras estados terminales |
-| Configuración SMTP Gmail | Usuario guardó su credencial manualmente; otra pestaña confirmó datos persistidos. Recepción aún pendiente |
+| Configuración SMTP Gmail | Rechazo535 identificado; posteriormente el usuario informa registro sin errores. Recepción y enlace de confirmación no se han observado por separado |
 | Release ARM64 +Crypto | Build5m37s aprobado; bundle, firma propia, versión, no-debuggable y permisos verificados |
 | Arranque teléfono Android16 | Usuario confirmó bienvenida funcionando tras instalación manual; correo/flujo aún en prueba |
 | Release multiABI | Build7m32s aprobado y verificado; arm64-v8a/armeabi-v7a/x86_64 |
 | ARM64 en emulador x86_64 | Falló antes de JS porSoLoader/ABI; corregido usando el APK multiABI nativo x86_64 |
 | Arranque emulador con multiABI | COLD start y bienvenida renderizada sin Metro/ExpoGo; captura artifacts/device/emulator-welcome.png |
-| Registro real y correo | Falló: fetch cancelado y aviso de correo; Gateway HTTP500 en signup a07:06:38UTC. Falta error Auth para determinar causa |
+| Registro real y correo | Tras identificar Gmail535, el usuario informa creación del negocio sin errores y pantalla Aprobación pendiente. Recepción y apertura del enlace no se han confirmado por separado |
 | Timeout de registro | Corregido de20s a60s para Auth, sin reintentos; REST conserva20s. Nueve pruebas aprobadas; APK compilado/verificado y copiado a Descargas; instalación manual física pendiente |
 | APK actualizado de red | Build1m23s aprobado; emulador actualizado y bienvenida observada tras COLD start, sinMetro |
 | Auditoría estática independiente SQL | Sin fallos críticos detectados; no sustituye ejecución concurrente |
@@ -31,9 +31,9 @@ Fecha de sesión: 2026-11-24, zona del usuario America/Bogota. No hay resultados
 
 | # | Caso | Evidencia y pendiente |
 | --- | --- | --- |
-| 1 | Registro real restaurante | Intentado; bloqueado por fallo500/correo, diagnóstico Auth pendiente |
-| 2 | Confirmación correo | Config remota activa; pendiente abrir enlace |
-| 3 | PENDING no publica | Local SQL aprobado; remoto pendiente |
+| 1 | Registro real restaurante | Usuario informa creación sin errores y Aprobación pendiente tras corregir configuración SMTP |
+| 2 | Confirmación correo | Config remota activa; envío, recepción y apertura del enlace aún no demostrados tras el rechazo SMTP |
+| 3 | PENDING no publica | Local SQL aprobado; usuario confirma pantalla Aprobación pendiente, bloqueo de publicación remoto aún sin probar |
 | 4 | Aprobación admin | Permisos probados SQL; Dashboard real pendiente |
 | 5 | Publicación aprobado | Local SQL aprobado; remoto pendiente |
 | 6 | Otro usuario ve solicitud | RLS local aprobada; dos usuarios remotos pendiente |
