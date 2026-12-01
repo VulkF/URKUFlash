@@ -1,6 +1,8 @@
 # V1.3 — cambios remotos propuestos para revisión
 
-**Estado: preparados localmente, no aplicados.** Las pruebas manuales V1.0 fueron satisfactorias según reporte del usuario. Ese reporte no autoriza migraciones ni sustituye la aceptación de GPS/push/vehículo de V1.3. Se solicita aprobación del conjunto concreto una vez finalizadas sus pruebas y APK; no se cambian Auth, SMTP, contraseñas ni usuarios.
+**Estado: 003 y 004 autorizadas de forma controlada el 2026-12-01, todavía no aplicadas.** La autorización exige comprobar el proyecto y esquema remoto, conservar los registros y obtener primero un respaldo recuperable. El usuario confirmó plan gratuito sin respaldo alojado disponible; se prepara la alternativa local y se espera su intervención sin compartir contraseñas en chat. No cambiar Auth, SMTP, confirmación de correo ni usuarios. Si falla003, detenerse antes de004; no restaurar automáticamente.
+
+Las pruebas manuales V1.0 fueron satisfactorias según reporte del usuario. La autorización de esquema no acredita por sí misma aceptación real de GPS, avisos, equipamiento o push.
 
 ## Orden y alcance
 
@@ -26,7 +28,7 @@ Las migraciones nuevas son transaccionales y versionadas: un fallo revierte la o
 
 1. Revisar código/migraciones/pruebas y preservar una copia o respaldo del estado alojado según las herramientas disponibles del propietario, sin contratar servicios.
 2. Si se quiere corroborar el esquema, ejecutar manualmente `scripts/review-v13-schema.sql`: READONLY, solo nombres/RLS/conteos sin datos personales. El agente no lo ha ejecutado en producción.
-3. Aplicar exclusivamente las migraciones pendientes003y004 en orden, registrando el resultado. Mantener Confirmemail, redirects, aprobación comercial y políticas existentes.
+3. Solo con el respaldo recuperable comprobado y el esquema esperado, aplicar exclusivamente las migraciones pendientes 003 y 004 en orden, registrando el resultado de cada transacción. Si falla 003, detenerse sin ejecutar 004. Mantener Confirm email, redirects, aprobación comercial y políticas existentes.
 4. Repetir conteos/metadatos para comprobar conservación. Instalar el APKbeta nuevo cuando proceda, con mismo package/certificado y versionCode superior.
 5. Probar con cuentas autorizadas los cuatro transportes, vehículo/equipo, privacidadplaca antes/activo/terminal, cambio de transporte, entrega completa, GPS y avisos. Pruebas SQL locales no equivalen a ese flujo alojado.
 
@@ -37,3 +39,12 @@ No hay rollback destructivo automático. Ante un problema de integración, deten
 El ensayo local aplica 003 y 004 sobre datos creados con V1. Las 45 comprobaciones de actualización conservan Auth y todos los campos de 14 tablas; también verifican ubicaciones, consentimientos, avisos y configuración push creados antes de 004. El flujo de entrega continúa mediante las RPC V1 sin completar la nueva sección.
 
 Las 280 comprobaciones SQL incluyen 61 del módulo y 44 de auditoría independiente de privacidad. Comprueban cuatro transportes, equipos, capacidades, invalidación al cambiar transporte y placa restringida a esa asignación activa. Son fixtures locales; no constituyen aceptación en Supabase alojado ni en dos teléfonos. El APK sigue identificado como beta hasta completar integración y pruebas externas.
+
+Relectura completa de ambas migraciones tras la autorización: conservan BEGIN/COMMIT, las firmas V1 y sus políticas. 004 reemplaza únicamente la capability introducida por003 para añadir equipment. 003 añade preferencias a perfiles existentes y sus funciones eliminan únicamente posiciones efímeras nuevas cuando se revoca el consentimiento o termina una entrega; no ejecuta un borrado de usuarios, solicitudes ni historiales al desplegar. Hay que verificar los campos de Auth que consumen las RPC y evitar escrituras concurrentes durante la comparación de integridad.
+
+Hashes SHA256 del contenido autorizado, sin modificar los archivos:
+
+- 003: `0A594336ACA0F291C41791996FD825040E0093B3B4E14A14F8467541C44C481B`.
+- 004: `95534FD452E375FED0A831235439254F8944CFE94E3A7D884511D1944CEC646D`.
+
+El 2026-12-01 el endpoint público esperado respondió con proveedor Email habilitado y `emailAutoConfirmed=false`. No verifica acceso administrativo, tablas, migraciones ni recuperabilidad. El control de escritorio terminó por no poder verificar la URL del navegador con suficiente confianza; no se hicieron más entradas en la interfaz ni se ejecutó SQL remoto.

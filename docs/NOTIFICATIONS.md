@@ -1,6 +1,6 @@
 # Notificaciones V1.3
 
-La beta conserva Supabase como backend. Expo Push Service y FCM se preparan únicamente como transporte Android. El usuario informó que aún no tiene cuentas de Expo/EAS ni Firebase; **no se han creado cuentas, desplegado funciones, configurado FCM, enviado push ni modificado el backend alojado** durante este trabajo. La migración003 necesita autorización posterior de integración.
+La beta conserva Supabase como backend. Expo Push Service y FCM se preparan únicamente como transporte Android. El usuario informó que aún no tiene cuentas de Expo/EAS ni Firebase; **no se han creado cuentas, desplegado funciones, configurado FCM, enviado push ni modificado el backend alojado** durante este trabajo. La integración 003/004 está autorizada de forma controlada, pendiente de verificar el esquema y obtener primero el respaldo recuperable. Los pasos personales vigentes están en [PUSH_SETUP.md](PUSH_SETUP.md).
 
 ## Tres niveles independientes
 
@@ -70,7 +70,7 @@ Esta política reduce duplicados producidos por nuestros reintentos, a costa de 
 
 ## Configuración externa futura — no ejecutada
 
-Hacer estos pasos **solo después de autorización expresa para integrar**. No cambiar ahora Auth, RLS o datos alojados mientras se prueba V1.0.
+La autorización actual cubre únicamente 003/004 tras sus condiciones de respaldo e integridad. Crear proyectos personales Expo/Firebase y preparar archivos cliente no activa push. Presentar por separado la configuración concreta antes de desplegar el worker, ejecutar la plantilla Cron o modificar flags/secretos. No cambiar Auth, SMTP, confirmación de correo ni políticas existentes.
 
 1. Crear/iniciar sesión en Expo/EAS, asociar un proyecto y obtener su UUID público. Guardarlo como `EXPO_PUBLIC_EAS_PROJECT_ID` en `.env`; no es una clave privada. Revisar condiciones/cuotas sin activar servicios de pago sin autorización.
 2. Crear un proyecto Firebase exclusivamente para FCM y registrar Android con `ec.urkuflash.app`. Descargar el **archivo cliente público** `google-services.json` a `.local/firebase/google-services.json`. No colocar allí un JSON privado de service account. `app.config.js` incluye el archivo opcional solo cuando existe.
