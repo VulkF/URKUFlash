@@ -1,20 +1,22 @@
 # Modelo de ubicación y notificaciones V1.3
 
-Estado: migración incremental **preparada y probada localmente**, sin despliegue remoto. Los usuarios, entregas, firma APK y RPC V1 se conservan. El usuario sigue probando V1.0 mientras se desarrolla esta rama; no se modifica el backend alojado hasta su autorización.
+Estado al 2026-12-01: migraciones incrementales 003 y 004 aplicadas al proyecto autorizado tras respaldo verificado. Resultado `APPLIED_003_004_VERIFIED`, con 65 controles de metadatos aprobados y huellas completas de `auth.users` y de las siete tablas V1 iguales al respaldo. Se conservaron las políticas RLS existentes, las RPC V1 y la configuración Auth/SMTP; las nuevas tablas tienen RLS habilitada. Push sigue desactivado y pendiente de configuración externa. Esto verifica integración y preservación, no GPS, equipamiento o notificaciones funcionales en dos teléfonos.
 
 ## Migración y compatibilidad
 
-Archivo nuevo: `supabase/migrations/202612010003_location_notifications.sql`. Se aplica después de001/002 dentro de una transacción, en un futuro despliegue autorizado. Es una migración versionada que se ejecuta una vez: repetirla produce un error atómico de columna existente; no se borra ni reinicializa el esquema para repetirla.
+Archivo incremental: `supabase/migrations/202612010003_location_notifications.sql`. Se aplicó después de001/002 dentro de su propia transacción y antes de004. Es una migración versionada que se ejecuta una vez: repetirla produce un error atómico de columna existente; no se borra ni reinicializa el esquema para repetirla.
 
 Las RPC V1 (`create_delivery_request`, `apply_to_delivery`, selección, cancelación, avances y perfiles) mantienen firma y funcionamiento. Los nuevos eventos se generan mediante triggers después de sus operaciones válidas, dentro de la misma transacción. No se crean notificaciones retroactivas de entregas anteriores.
 
-`get_app_capabilities()` requiere usuario confirmado y devuelve:
+`get_app_capabilities()` requiere usuario confirmado. Tras003 su contrato es:
 
 ```json
 { "schema_version": 3, "location": true, "notifications": true, "push": false }
 ```
 
-`push` lee la fila privada `private.push_configuration`, que empieza enfalse. El propietario solo debe activarla después de configurar y verificar el transporte externo en una integración autorizada; no existe control administrativo desde Android. El registro de dispositivos y SEND respetan ese indicador. La app conserva el flujo V1 ante ausencia de esta RPC/esquema, deshabilitando las funciones nuevas con un mensaje; un fallo de red se distingue de un backend V1.
+El proyecto actual también tiene004: la versión de esquema es4 y se añade `equipment:true`, conservando `location:true`, `notifications:true` y `push:false`. Ver [Modelo de equipo](COURIER_VEHICLE_EQUIPMENT_DATA_MODEL.md).
+
+`push` lee la fila privada `private.push_configuration`, que continúa enfalse. El propietario solo debe activarla después de configurar y verificar el transporte externo; no existe control administrativo desde Android. El registro de dispositivos y SEND respetan ese indicador. Por compatibilidad con otros backends, la app conserva el flujo V1 ante ausencia de esta RPC/esquema, deshabilitando las funciones nuevas con un mensaje; un fallo de red se distingue de un backend V1.
 
 ## Tablas y columnas
 
@@ -160,7 +162,7 @@ complete_push_attempt(p_outbox_id UUID,p_worker_id UUID,p_status TEXT,
   p_ticket_id TEXT=null,p_error_code TEXT=null,p_retry_at TIMESTAMPTZ=null) →void
 ```
 
-Grants limitados a `service_role` y verificación explícita del rol JWT; todas las funciones definer fijan `search_path=''`. Ninguna clave de servicio está en la app. El proveedor/Edge y su invocación segura se configuran por separado y permanecen pendientes; `push:false` evita presentarlos como entregados. En una futura integración autorizada, después de verificar FCM/Expo, configuración nativa y secretos del servidor, el propietario podrá ejecutar `UPDATE private.push_configuration SET enabled=true WHERE singleton;` y habilitar el envío en la Edge Function. El estado inicialfalse y las reglas previenen que un cliente se habilite a sí mismo; desactivarlo vuelve a impedir SEND sin borrar bandejas. Ninguno de esos pasos remotos se ha realizado.
+Grants limitados a `service_role` y verificación explícita del rol JWT; todas las funciones definer fijan `search_path=''`. Ninguna clave de servicio está en la app. El proveedor/Edge y su invocación segura se configuran por separado y permanecen pendientes; `push:false` evita presentarlos como disponibles. Después de verificar FCM/Expo, configuración nativa y secretos del servidor, el responsable podrá activar el flag privado y habilitar el envío en la Edge Function según [PUSH_SETUP.md](PUSH_SETUP.md). Las reglas previenen que un cliente se habilite a sí mismo; desactivarlo vuelve a impedir SEND sin borrar bandejas. La integración SQL ya terminada no activó ese transporte.
 
 - `SEND`: reclama con SKIP LOCKED y lease; valida usuario, preferencias, sesión, dispositivo, vigencia y evento operativo inmediatamente antes de enviar. El registro de dispositivo vence a15min y el cliente puede renovarlo cada5min en primer plano. Esto limita la ventana de logout sin red, a cambio de que un periodo largo en background detenga nuevos envíos si no se renueva.
 - **Resultado ambiguo de un POST o lease SEND vencido:** FAILED/ambiguous_delivery, sin reenvío automático. Puede perderse una push si el worker murió antes de enviarla; la notificación persistente se conserva. El proveedor puede tener su propia incertidumbre; no se afirma entrega exactamente una vez.
@@ -168,10 +170,12 @@ Grants limitados a `service_role` y verificación explícita del rol JWT; todas 
 - `TICKETED`: ticket de aceptación, consulta de recibo a15min. `RECEIPT` reutiliza ese ticket; no envía al dispositivo, puede consultarse aunque haya expirado/revocado el registro y devuelve expo_push_token=null. Un lease de receipt vencido puede recuperarse sin duplicar envíos.
 - `DELIVERED` del outbox significa recibo aceptado por el proveedor, **no** confirmación de que el teléfono mostró el aviso. DeviceNotRegistered revoca únicamente el binding al que se envió: un recibo antiguo nunca invalida el token de otra cuenta/sesión que reutilizó la instalación.
 
-## Verificación local real y pendientes
+## Historial de verificación local y estado remoto
 
 `node scripts/test-backend.mjs` ejecuta las migraciones ordenadas, las72 assertions V1 y103 assertions V1.3: **175 aprobadas el2026-12-01**. Se probó rollback de fixtures y rechazo atómico de repetir003. La suite nueva cubre consentimientos, identidad esperada en cada nueva mutación de cliente, límites GPS, privacidad destino/última ubicación, caducidad/revocación, distancias sin coordenadas, ocho eventos y deduplicación, lectura propia, tokens y vinculación, sesión/registro expirados, leases, recibos, rotación de token durante SEND, activación administrativa protegida y SEND ambiguo sin reenvío.
 
 `node scripts/test-upgrade.mjs`: **21 assertions aprobadas** en otra base aislada. Se crean antes de003 tres cuentas/perfiles V1, tres solicitudes OPEN/PICKED_UP/CANCELLED, dos postulaciones y seis hitos; se compara cada campo original y Auth después de la migración, se comprueban backfills sin consentimiento implícito y sin eventos retroactivos, y se termina/asigna/cancela/publica mediante las RPC V1 originales después del upgrade. No se usa una base vacía como única evidencia de compatibilidad.
 
-PGlite usa PostgreSQL real embebido con un esquema Auth mínimo de pruebas; no es prueba del servicio Auth alojado, sensores GPS, FCM/Expo, concurrencia de conexiones independientes, Realtime remoto ni dos dispositivos. No se ha aplicado003 remotamente, enviado push real ni declarado aprobado el flujo operativo del usuario.
+Esos resultados corresponden a la etapa local de003; las suites ampliadas de004 se registran en [Modelo de equipo](COURIER_VEHICLE_EQUIPMENT_DATA_MODEL.md). PGlite usa PostgreSQL real embebido con un esquema Auth mínimo de pruebas; no es prueba del servicio Auth alojado, sensores GPS, FCM/Expo, concurrencia de conexiones independientes, Realtime remoto ni dos dispositivos.
+
+La integración remota posterior aprobó los controles002/003/004 (19 + 23 + 23) y conservó los agregados y huellas del respaldo: cinco usuarios/perfiles, tres restaurantes, dos couriers, una solicitud, una postulación, un registro privado y cinco eventos de historial. El APK code14 se actualizó sin reinstalación destructiva y el usuario confirmó continuidad de su sesión. GPS de establecimiento está pendiente de resultado de la prueba del usuario; no se ha acreditado el flujo funcional nuevo ni recepción push.

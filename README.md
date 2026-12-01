@@ -27,13 +27,15 @@ npm.cmd run build:android
 
 V1.0 permanece en dist/URKUFlash-v1.0.apk y en artifacts/backups/v1.0-20261201/, con etiqueta Git backup/v1.0-20261201. El desarrollo nuevo ocurre exclusivamente en feature/v1.3-location-notifications. APK actualizado generado y verificado: dist/URKUFlash-v1.3.apk, versión **1.3.0-beta.2 / code14**, tres arquitecturas, misma firma y bienvenida ejecutada en emulador sin Metro. La beta.1 anterior también está respaldada con etiqueta backup/v1.3-beta.1-20261201. Consulta [PROGRESS.md](PROGRESS.md) y [pruebas V1.3](docs/V1_3_TESTING.md) para límites y aceptación real pendiente.
 
-La ampliación prepara GPS opcional foreground, coordenadas manuales, Haversine aproximado, navegación externa, seguimiento consentido y bandeja persistente con avisos Android locales. Añade vehículo y Mi equipamiento opcionales al perfil del courier, con placa protegida por entrega activa. Push remoto depende de Expo/EAS/FCM, todavía sin configurar. Frente al backend V1 se conservan las operaciones anteriores y las funciones nuevas esperan habilitación. **El usuario autorizó únicamente 003/004, condicionadas a verificar esquema y respaldo recuperable previo; no se han aplicado. Auth/SMTP y los registros existentes se preservan.**
+La ampliación incluye GPS opcional foreground, coordenadas manuales, Haversine aproximado, navegación externa, seguimiento consentido y bandeja persistente con avisos Android locales. Añade vehículo y Mi equipamiento opcionales al perfil del courier, con placa protegida por entrega activa. **003/004 ya están aplicadas y verificadas tras el respaldo privado**, con Auth y las siete tablas V1 conservadas. El APK beta.2 se actualizó por ADB en el teléfono manteniendo contenedor y sesión; la aceptación física de las funciones nuevas continúa. Push remoto depende de Expo/EAS/FCM, todavía sin configurar. No se cambiaron SMTP, confirmación de correo ni configuración Auth.
 
 Consulta [requisitosV1.3](docs/V1_3_REQUIREMENTS.md), [ubicación](docs/GEOLOCATION.md), [notificaciones](docs/NOTIFICATIONS.md), [autenticación](docs/AUTH_V1_3.md) y [aceptaciónV1.3](docs/V1_3_TESTING.md). No se presenta una prueba SQL local como flujo alojado o GPS/push físico.
 
-El [módulo de vehículo/equipamiento](docs/COURIER_EQUIPMENT.md) forma parte de V1.3. Consulta los [cambios remotos propuestos](docs/REMOTE_CHANGE_REVIEW.md):003ubicación/avisos y004identificación/equipamiento, aún sin desplegar.
+El [módulo de vehículo/equipamiento](docs/COURIER_EQUIPMENT.md) forma parte de V1.3. Consulta el [registro de cambios remotos](docs/REMOTE_CHANGE_REVIEW.md): 003 ubicación/avisos y004 identificación/equipamiento están integradas; no se deben repetir.
 
 Configuración personal pendiente: [Expo y FCM](docs/PUSH_SETUP.md). Instalación y pruebas físicas, condicionadas a verificar las migraciones: [guía ADB](docs/ANDROID_DEVICE_TESTING.md).
+
+Avance validado con restaurante en Android físico y courier en emulador: el usuario confirmó GPS del establecimiento guardado, vehículo/equipo persistentes, avisos por solicitud/postulación/selección, placa oculta antes de asignar y visible durante la entrega, flujo hasta el final y bandeja conservada al reabrir. Adicionalmente aprobaron65controles remotos de esquema y41lecturas de permisos/RPC, con14casos omitidos por contexto ausente y0fallos. El seguimiento del courier en Android real y pushExpo/FCM siguen pendientes; se presenta como **V1.3-beta.2**. Ver [registro de aceptación](docs/V1_3_TESTING.md).
 
 ## Seguridad y funcionamiento
 

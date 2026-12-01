@@ -1,6 +1,14 @@
 # Comprobación del teléfono y prueba física V1.3
 
-Estado de esta comprobación: el comando ADB dentro del aislamiento falló por permisos de `.android`. Root repitió `adb devices -l` con permisos adecuados: terminó con código0 y **sin dispositivos detectados**. Por eso siguen pendientes versión/firma instaladas, conservación de sesión y pruebas físicas de V1.3. No se instaló, desinstaló, reinició ni borró nada del teléfono.
+Estado actual (2026-12-01): después de verificarse003/004, ADB detectó el teléfono Android16/arm64. `adb -d install -r` terminó **Success** sobre V1.0. La versión pasó de1.0.0/code1 a1.3.0-beta.2/code14, manteniendo appId10370 y primera instalación2026-11-24 01:43:15. No se desinstaló ni borró datos. El arranque COLD terminó ok en3060ms, proceso vivo; el usuario confirmó que la cuenta anterior seguía abierta. Las comprobaciones iniciales sin dispositivo y el bloqueo del aislamiento fueron anteriores a esta conexión.
+
+Logcat se restringió al PID propio. No se observaron errores ReactNativeJS/AndroidRuntime en la revisión; sí líneas de componentes nativos/vendor (Zygote, MIUI, ashmem, planificador y rendimiento), que no se equiparan a un cierre de la app. No se capturaron otras aplicaciones ni publicaron mensajes con datos privados. GPS/equipo/avisos y flujoV1.3 siguen en aceptación guiada; conservar sus resultados reales por separado.
+
+Resultado posterior: el usuario confirmó GPS del restaurante físico guardado, equipo persistente en courier emulado, flujo hasta el final sin novedades y avisos conservados tras reabrir. Confirmó placa oculta en postulación y visible tras seleccionar. Al cierre se volvió a consultar Logcat del PID propio: proceso vivo y0líneas ReactNativeJS/AndroidRuntime de error. El GPS/seguimiento físico del courier no se probó.
+
+## Instalar en otro Android para la presentación
+
+Usar el mismo `dist/URKUFlash-v1.3.apk` verificado, versión1.3.0-beta.2/code14. Copiarlo al teléfono, abrirlo y elegir **Actualizar** si ya tiene URKUFlash; conservar la instalación anterior. No hace falta Expo Go, Metro ni conexión por cable durante su uso. Iniciar sesión con una cuenta existente, comprobar Perfil y bandeja y repetir una solicitud marcada PRUEBA con la otra cuenta. El GPS es opcional y el permiso se pide al usarlo. Si Android rechaza la firma, conservar el mensaje y revisar el archivo; no desinstalar para forzar la actualización.
 
 ## Condiciones previas a instalar
 

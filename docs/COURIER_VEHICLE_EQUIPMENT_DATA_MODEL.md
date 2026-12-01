@@ -1,10 +1,10 @@
 # Vehículo y equipamiento — modelo de datos V1.3 beta.2
 
-Estado: implementación y pruebas **locales** en `feature/v1.3-location-notifications`. No se ha aplicado004 a Supabase alojado ni cambiado Auth/RLS remoto. El usuario reporta pruebas satisfactorias del flujo V1; ese reporte no acredita esta sección nueva ni GPS/push físicos.
+Estado al 2026-12-01: 003 y 004 aplicadas al proyecto autorizado tras respaldo verificado, con resultado `APPLIED_003_004_VERIFIED`. Los 65 controles de metadatos (19 + 23 + 23) pasaron; las huellas completas de `auth.users` y de las siete tablas V1 coinciden con el respaldo. Se conservaron las políticas RLS existentes y la configuración Auth/SMTP; la RLS de las tablas nuevas está habilitada. Push permanece desactivado. La aceptación funcional de vehículo/equipo y GPS/push físicos sigue pendiente.
 
 ## Compatibilidad y alcance
 
-`202612010004_courier_vehicle_equipment.sql` se prepara después de001→002→003. Las migraciones anteriores permanecen intactas. No añade campos obligatorios a usuarios/perfiles actuales, no modifica signup ni `get_operational_profile` V1 y no exige completar vehículo/equipo para iniciar sesión, postular o entregar. Su aplicación futura se revisa en [Plan remoto](REMOTE_CHANGE_REVIEW.md) y requiere autorización previa.
+`202612010004_courier_vehicle_equipment.sql` se aplicó después de001→002→003. Las migraciones anteriores permanecen intactas. No añade campos obligatorios a usuarios/perfiles actuales, no modifica signup ni `get_operational_profile` V1 y no exige completar vehículo/equipo para iniciar sesión, postular o entregar. El registro de integración está en [Revisión remota](REMOTE_CHANGE_REVIEW.md).
 
 La información se introduce opcionalmente desde el perfil autenticado. La app y las RPC no escriben estos datos en `user_metadata`, Auth/JWT, avisos ni logs. Los metadatos Auth tampoco se usan como fuente de identificación del vehículo. Todo es **declaración del courier**, sin verificación administrativa de placa, capacidad o estado del equipo.
 
@@ -114,10 +114,10 @@ No se borran usuarios, perfiles, solicitudes, postulaciones o historial. Desmarc
 
 `get_app_capabilities` en004 devuelve schema_version4 y equipment=true, conservando location/notifications y el flag privado push existente. En un backend con003 o V1, el cliente interpreta equipment ausente comofalse y mantiene el flujo operativo.
 
-## Evidencia local
+## Evidencia local y remota
 
 - `node scripts/test-backend.mjs`: **280 assertions aprobadas** el2026-12-01:72V1,103GPS/notificaciones,61vehículo/equipamiento y44de auditoría independiente de privacidad. Incluye cuatro transportes, guardado/edición, capacidades por tipo, NONE, datos inválidos, atomicidad, inmutabilidad Auth, permisos, cambios legacy, placa contextual y regresión de entrega.
 - `node scripts/test-upgrade.mjs`: **45 assertions aprobadas**, con usuarios y datos V1 previos a003, y GPS/consentimientos/inbox/dispositivo/outbox/flag existentes antes de004. Compara todos los campos de14tablas y Auth tras004; completa después una entrega mediante RPC V1 sin rellenar vehículo/equipamiento.
 - Reaplicar004 se rechaza atómicamente sin reinicializar el esquema. Fixtures se aíslan en PostgreSQL embebido; no se crean cuentas Auth remotas. `scripts/review-v13-schema.sql` se ejecutó localmente como READ ONLY para comprobar sintaxis/metadatos; no cuenta como una prueba de negocio.
 
-No se han inspeccionado vehículos reales, aplicado004 remotamente ni verificado esta sección en dos dispositivos físicos. Las pruebas SQL no acreditan registro/correo Auth real, GPS o push físicos.
+La comprobación remota conservó cinco usuarios/perfiles, tres restaurantes, dos couriers, una solicitud, una postulación, un registro privado y cinco eventos de historial, con sus huellas V1/Auth sin cambios respecto al respaldo. La actualización física del APK a code14 conservó UID y primera instalación; el usuario confirmó continuidad de cuenta y sesión. No se han inspeccionado vehículos reales ni verificado esta sección en dos dispositivos físicos. Las comprobaciones de esquema y preservación no acreditan registro/correo, un login nuevo, GPS o push físicos.

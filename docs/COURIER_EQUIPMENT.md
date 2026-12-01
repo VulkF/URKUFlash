@@ -37,8 +37,12 @@ La nueva RPC valida request_id, courier_id e identidad esperada. La placa no se 
 
 Una posición o placa ya vista no puede retirarse de la memoria del destinatario. La interfaz deja de mostrar la placa cuando conoce el estado terminal, falla la validación de contexto o sale del primer plano; una operación entre dispositivos requiere refresco/conexión para comunicar cambios. La política del servidor se aplica en cada lectura.
 
-## Integración pendiente
+## Estado de integración y aceptación
 
-004 es nueva y se aplica después de003;001/002/003 no se modifican. equipment=false en un backend anterior mantiene operativo el perfilV1 y muestra la sección pendiente de habilitación. No se ha aplicado ningún cambio remoto. Revisar REMOTE_CHANGE_REVIEW.md antes de autorizar integración.
+003 y 004 se aplicaron, en ese orden, al proyecto autorizado después del respaldo verificado. El resultado fue `APPLIED_003_004_VERIFIED`: 65 controles de metadatos aprobados y huellas completas de `auth.users` y de las siete tablas V1 iguales al respaldo. Las migraciones anteriores, las políticas RLS existentes y la configuración Auth/SMTP no se modificaron; las nuevas tablas tienen RLS habilitada. Push continúa desactivado y pendiente de configuración externa.
+
+El APK beta.2/code14 se actualizó en el teléfono mediante `adb install -r`, conservando UID y fecha de primera instalación. El usuario confirmó que su cuenta y sesión continúan. Esto no acredita una nueva autenticación ni la edición y selección de equipo en cuentas reales. El historial de integración está en [REMOTE_CHANGE_REVIEW.md](REMOTE_CHANGE_REVIEW.md).
+
+Como compatibilidad con otros backends anteriores, `equipment=false` mantiene operativo el perfil V1 y muestra la sección pendiente de habilitación; no describe el estado actual del proyecto integrado.
 
 Las pruebas locales cubren validación de transportes/equipo, RLS, privacidad contextual y continuidad legacy. Su resultado final se registra en PROGRESS.md; la presentación del formulario y la aceptación sobre cuentas reales tras integración son pruebas separadas.

@@ -1,6 +1,6 @@
 # V1.3 — cambios remotos propuestos para revisión
 
-**Estado: 003 y 004 autorizadas de forma controlada el 2026-12-01, todavía no aplicadas.** La autorización exige comprobar el proyecto y esquema remoto, conservar los registros y obtener primero un respaldo recuperable. El usuario confirmó plan gratuito sin respaldo alojado disponible; se prepara la alternativa local y se espera su intervención sin compartir contraseñas en chat. No cambiar Auth, SMTP, confirmación de correo ni usuarios. Si falla003, detenerse antes de004; no restaurar automáticamente.
+**Estado: 003 y004 aplicadas y verificadas el 2026-12-01 bajo autorización controlada.** El proyecto/esquema se comprobaron y se creó primero un respaldo privado Auth/public/private+roles con catálogo y hashes validados. La restauración completa no fue ensayada. La integración terminó `APPLIED_003_004_VERIFIED`: cada archivo conservó su transacción, exit0 y comprobación intermedia; 65 controles de catálogo/seguridad aprobados. Auth y las siete tablas V1 conservaron conteos y huellas completas. No se modificaron Auth/SMTP/confirmación de correo ni otras migraciones. No repetir los archivos ni restaurar automáticamente.
 
 Las pruebas manuales V1.0 fueron satisfactorias según reporte del usuario. La autorización de esquema no acredita por sí misma aceptación real de GPS, avisos, equipamiento o push.
 
@@ -48,3 +48,7 @@ Hashes SHA256 del contenido autorizado, sin modificar los archivos:
 - 004: `95534FD452E375FED0A831235439254F8944CFE94E3A7D884511D1944CEC646D`.
 
 El 2026-12-01 el endpoint público esperado respondió con proveedor Email habilitado y `emailAutoConfirmed=false`. No verifica acceso administrativo, tablas, migraciones ni recuperabilidad. El control de escritorio terminó por no poder verificar la URL del navegador con suficiente confianza; no se hicieron más entradas en la interfaz ni se ejecutó SQL remoto.
+
+Posteriormente se utilizó la alternativa nativa psql, sin automatizar el navegador: el propietario introdujo su contraseña personalmente en una consola local, sin persistirla ni enviarla al chat. Tras autorizar aparte cambiar únicamente Database password, confirmó su guardado y la prueba READ ONLY autenticó correctamente en PostgreSQL17.12. El respaldo privado y el informe de aplicación permanecen en `.local`, fuera de Git. Las contraseñas de Auth de los usuarios no se cambiaron.
+
+Referencia de evidencia: respaldo `.local/backups/supabase/20261201T082159Z-65fb01ee/`, manifiesto SHA256 `B7B3A1C2AD55DAE6F8646813E0B08A92FDC46C9A83790742F7111283D938D032`; informe `.local/integrations/v13/20261201T082733Z-7e5f09f9/report.json`. Conteos preservados:5usuarios/perfiles,3restaurantes,2couriers,1solicitud,1postulación,1detalle privado y5eventos de historial. PushOFF. El registro se basa en archivos/hash y objetos reales; no se insertaron entradas nuevas en un ledger CLI. No ejecutar `db push` sin conciliar previamente el estado con estos objetos ya aplicados.

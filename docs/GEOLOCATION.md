@@ -2,6 +2,8 @@
 
 La ubicación es opcional. La aplicación conserva las operaciones V1.0 cuando se niega el permiso, está apagado el GPS o la nueva migración no está habilitada. La capacidad `location` se consulta al backend; sin ella, se usan las RPC V1.0 y las direcciones escritas, sin intentar escribir coordenadas nuevas.
 
+Estado al 2026-12-01: 003 y 004 ya están integradas en el proyecto autorizado tras respaldo verificado (`APPLIED_003_004_VERIFIED`). Pasaron 65 controles de metadatos y se conservaron las huellas completas de `auth.users` y de las siete tablas V1. No se cambiaron políticas RLS existentes ni configuración Auth/SMTP; las nuevas tablas tienen RLS habilitada. El fallback descrito arriba sigue siendo compatibilidad con backends anteriores, no el estado actual del proyecto. La integración de esquema no acredita todavía GPS físico.
+
 ## Datos y consentimiento
 
 - El establecimiento puede guardar latitud, longitud y precisión opcional de su local. Las coordenadas de recogida se incluyen en la parte pública de una solicitud; las del destino permanecen en `delivery_private_details`.
@@ -34,4 +36,6 @@ Los permisos y `watchPositionAsync` siguen la [documentación de Expo Location S
 
 Las pruebas de `tests/geolocation.test.ts` ejecutan las funciones reales de coordenadas, Haversine, URLs, frescura y gestión de sesión con reloj y frontera GPS controlados. Comprueban límites, cancelación, callbacks tardíos y throttle. No prueban un GPS físico ni escrituras en producción.
 
-Quedan por registrar en dispositivo real: negar/conceder permiso, GPS apagado, coordenadas obtenidas y guardadas, navegación correcta, consentimiento independiente, seguimiento activo, parada al fondo/logout/terminal, cambio de cuenta y privacidad entre dos teléfonos. La migración remota y el APK V1.0 permanecen sujetos al límite de integración autorizado.
+El APK beta.2/code14 se actualizó en el teléfono mediante `adb install -r`, conservando UID y primera instalación. El usuario confirmó continuidad de cuenta y sesión, y después obtención/guardado GPS del establecimiento con permanencia al volver a Perfil. Se registra como prueba física reportada, sin solicitar coordenadas en chat. El courier operó desde el emulador con ubicación compartida desactivada; esa sesión no se presenta como sensor GPS real.
+
+Quedan por registrar en dispositivo real: permiso denegado/GPS apagado, navegación externa, GPS del courier, consentimiento independiente, seguimiento activo, parada al fondo/logout/terminal y movimiento entre dos teléfonos. Los controles remotos de lectura/RLS pasaron41casos;14se omitieron por falta de contexto, entre ellos posiciones frescas. El APK V1.0 se conserva respaldado; push sigue desactivado y pendiente de configuración externa.

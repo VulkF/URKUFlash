@@ -103,7 +103,7 @@ Los botones se muestran según el estado, pero la base de datos verifica cada tr
 
 El MVP usa consultas periódicas cada 15 segundos cuando la pantalla está enfocada y la aplicación está en primer plano. También permite deslizar para actualizar, refresca al volver a la aplicación y consulta nuevamente después de cada escritura. Las respuestas de lecturas anteriores no deben sobrescribir una lectura más reciente.
 
-Las solicitudes mantienen polling15s. V1.3 prepara Realtime para la bandeja con polling15s de respaldo; el funcionamiento entre dispositivos depende de la base central e Internet. No hay cola offline de escrituras de negocio ni datos de demostración que sustituyan al backend.
+Las solicitudes mantienen polling15s. V1.3 incorpora Realtime para la bandeja con polling15s de respaldo; el esquema alojado ya está integrado, pero la presentación entre dispositivos sigue requiriendo prueba funcional. El funcionamiento depende de la base central e Internet. No hay cola offline de escrituras de negocio ni datos de demostración que sustituyan al backend.
 
 ## Límites de seguridad
 
@@ -113,7 +113,9 @@ Los diagramas describen la implementación; no constituyen evidencia de que se h
 
 ## Ampliación V1.3-beta
 
-La migración003 se prepara localmente y requiere autorización posterior de despliegue. El APK detecta get_app_capabilities; frente a backendV1 conserva las operaciones originales y muestra las nuevas como pendientes de habilitación.
+Las migraciones 003 y 004 ya se aplicaron al proyecto autorizado tras respaldo verificado: `APPLIED_003_004_VERIFIED`, con 65 controles de metadatos aprobados. Las huellas completas de `auth.users` y de las siete tablas V1 coinciden con el respaldo. Se conservaron las políticas RLS existentes y los ajustes Auth/SMTP; las tablas nuevas tienen RLS habilitada. Push continúa desactivado y pendiente de configuración externa.
+
+El APK detecta `get_app_capabilities`; el proyecto integrado publica schema_version4, ubicación, bandeja y equipo. Como compatibilidad con un backendV1 distinto, conserva las operaciones originales y muestra las funciones no disponibles como pendientes de habilitación.
 
 ```mermaid
 flowchart TB
@@ -148,4 +150,6 @@ La migración004 añade `courier_vehicle_details` y `courier_equipment`, ambas c
 
 `RequestCourierEquipment` y `VehicleEquipmentCard` muestran al restaurante un resumen ligado a su solicitud real. Marca/modelo/color y tipos/capacidades pueden verse en postulantes; placa y notas libres solo llegan al propio courier o al propietario de **esa solicitud** cuando ese courier fue seleccionado y la entrega permanece activa. OPEN y terminal no heredan ese permiso de otra entrega de la misma pareja. El RPC general `get_operational_profile` mantiene sus campos V1 sin placa; tampoco se incluyen placas o notas en avisos, logs o Auth/JWT.
 
-El cambio de transporte desde APK V1 invalida el vehículo anterior y el maletero incompatible mediante flags, sin borrar sus datos ni bloquear la RPC anterior. Los portables compatibles se conservan y no se inventa NONE. Estas declaraciones no son una verificación administrativa. Contratos, reglas y evidencia local en [Modelo de vehículo y equipamiento](COURIER_VEHICLE_EQUIPMENT_DATA_MODEL.md). La validación del esquema en PostgreSQL embebido no acredita integración alojada ni uso de esta sección en teléfonos reales;003/004 siguen pendientes de autorización y aplicación remota.
+El cambio de transporte desde APK V1 invalida el vehículo anterior y el maletero incompatible mediante flags, sin borrar sus datos ni bloquear la RPC anterior. Los portables compatibles se conservan y no se inventa NONE. Estas declaraciones no son una verificación administrativa. Contratos, reglas y evidencia en [Modelo de vehículo y equipamiento](COURIER_VEHICLE_EQUIPMENT_DATA_MODEL.md).
+
+La actualización física a beta.2/code14 mediante `adb install -r` conservó UID y primera instalación; el usuario confirmó que su cuenta y sesión continúan. Esto no demuestra un login nuevo ni la aceptación funcional de ubicación, equipo o avisos. El resultado de la prueba de GPS del establecimiento sigue pendiente; no se declara recepción push.

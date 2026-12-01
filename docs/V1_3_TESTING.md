@@ -1,26 +1,26 @@
 # Aceptación V1.3-beta — 2026-12-01
 
-No cambios remotos. El usuario informó posteriormente pruebas manuales satisfactorias del flujoV1.0; se conserva como evidencia reportada. Ningún resultado real se infiere de fixtures, código o confirmación administrativa de usuarios; GPS/push/correo/equipamientoV1.3 requieren su propia aceptación.
+003/004 integradas bajo autorización, tras respaldo privado verificado. El APK beta.2 está actualizado en Android físico y se probó junto al emulador. Se separan resultados medidos por herramientas, pruebas locales y aceptación reportada por el usuario. Push y seguimiento del courier en un Android real continúan pendientes.
 
 Base comprobada: commitrespaldo a141d48, tag backup/v1.0-20261201, bundleGit y APKV1.0 igual al original SHA25656CD7EDCE1F228D6F507B177F88E5A25F7851853265BE1F5774C8E7849B4AEFC. Firma privada conservada fuera de Git. Check anterior: TypeScript/lint,14testsNode+72assertionsSQL aprobados. Cinco pruebas nuevas de callbacks y dos de capacidades aprobadas; no prueban correo real.
 
 | # | Criterio | Estado y evidencia |
 |---|---|---|
 |1|V1.0 respaldada|APROBADO: commit/tag/bundle/APK igual y firma conservada|
-|2|APK actualizado inicia|APROBADO beta.2 en emulador: instalación Success, COLD start 1366ms, bienvenida observada, proceso3775 sin errores propios|
-|3|Login existentes|Prueba remota reservada al usuario|
-|4|Flujo entrega|72reglasSQLbase aprobadas; usuario informa pruebas manualesV1.0 satisfactorias. Integración alojadaV1.3 todavía pendiente|
-|5|PermisosGPS|Foreground implementado; físico pendiente|
+|2|APK actualizado inicia|APROBADO beta.2 emulador y teléfono: adb install-r Success, COLD físico3060ms, code14/proceso vivo; usuario confirma apertura|
+|3|Login existentes|Restaurante conserva sesión en el teléfono; usuario inició la cuenta de courier en el emulador beta.2 y operó correctamente|
+|4|Flujo entrega|Usuario reporta recorrido V1.3 hasta el final sin novedades entre restaurante físico y courier emulado; es prueba funcional, no traslado de productos|
+|5|PermisosGPS|Obtención de ubicación desde restaurante físico confirmada por usuario; permiso denegado y variantes todavía pendientes|
 |6|GPSdenegado|Operación manual conservada; físico pendiente|
-|7|GPSreal|Pendiente teléfono; no confundir emulador con GPSreal|
-|8|Coordenadas guardadas|APROBADO SQLlocal: rango, pares, precisión y fechas; remoto pendiente de autorización|
+|7|GPSreal|Usuario confirma obtención mediante «Usar ubicación de este teléfono» en Android físico; no se solicitaron coordenadas en chat|
+|8|Coordenadas guardadas|Usuario confirma guardado desde restaurante y permanencia al volver a Perfil; esquema/constraints remotos verificados; corroboración SQL agregada adicional pendiente|
 |9|Orden por distancia|APROBADO dominioHaversine/frescura, UI implementada; datosGPS físicos pendientes|
 |10|Navegación externa|URLs por coordenadas; apertura física pendiente|
 |11|Seguimiento activo|APROBADO dominio: throttle/cancelación/watchtardío; foreground físico pendiente|
 |12|Parada terminal|APROBADO SQLrevocación y lifecycleunitario; físico pendiente|
-|13|Privacidad ubicación|APROBADO SQLRLS/TTL/proyecciones/identidad; remoto pendiente|
-|14|Eventos de aviso|APROBADO triggers/idempotencia SQLlocal; no desplegados|
-|15|Bandeja tras reinicio|PersistenciaBD preparada; Android autenticado pendiente|
+|13|Privacidad ubicación/placa|41 lecturas reales de permisos/RPC aprobadas,14 casos omitidos por contexto ausente; placa oculta en postulación y visible solo tras selección confirmadas por usuario; GPScourier sin datos frescos no probado|
+|14|Eventos de aviso|Solicitud publicada, postulación y selección generaron avisos confirmados por usuario; flujo posterior sin novedades. Cancelación/rechazo no verificados individualmente en esta sesión|
+|15|Bandeja tras reinicio|APROBADO reportado: usuario cerró/reabrió el celular y confirmó conservación de los avisos|
 |16|Push físico|BLOQUEOEXTERNO: sinExpo/EAS/FCM; no se cuenta local como push|
 |17|Sin duplicados|APROBADO clavesSQL/duplicadoslote/tickets/POSTambiguo; transporte físico pendiente, no se promete exactly-once del proveedor|
 |18|Correo externo|Usuario informa no500actual; recepción y enlace pendientes|
@@ -45,7 +45,25 @@ Base comprobada: commitrespaldo a141d48, tag backup/v1.0-20261201, bundleGit y A
 | Protección de placa | RLS y contexto exacto: self/seleccionado activo; OPEN/terminal/otra solicitud no heredan acceso; 44 pruebas independientes | Dos cuentas/dispositivos, cambios de estado y reconexión |
 | Entrega + GPS + avisos | 280 SQL y actualización preservan reglas, datos y eventos; flujo V1 reportado satisfactorio por usuario | Flujo V1.3 completo, GPS real, navegación, bandeja tras reinicio y push físico |
 
-Las migraciones 003/004 están preparadas, sin aplicar. Mientras falten, el APK conserva la operación V1 y muestra la nueva sección pendiente de habilitación. La interfaz autenticada de equipamiento, correo externo y push no se declaran aprobados por esta prueba de arranque.
+Ese resultado local precedió a la integración posterior descrita abajo. El fallback conserva la operación V1 cuando falta el esquema, pero003/004 ya están aplicadas en el proyecto actual. La prueba de arranque por sí sola no acredita equipamiento, correo externo o push.
+
+## Integración alojada y teléfono — posterior a los resultados locales
+
+003/004 aplicadas de forma autorizada después de crear y verificar el respaldo privado. 19 controles de baseline002 y23 por cada etapa003/004 aprobaron en transacciones READ ONLY: tablas, RLS/permisos, contratos RPC, helpers, triggers, índices, constraints, publicación, backfill y pushOFF. No hubo fallos ni reintentos. Se compararon las siete tablas V1 y todos los campos de Auth antes/después: conteos y huellas iguales. El catálogo comprueba definiciones y privilegios; no sustituye la ejecución de RPC con cuentas/dispositivos.
+
+Se conservaron5usuarios/perfiles,3restaurantes,2couriers,1solicitud,1postulación,1detalle privado y5eventos históricos. Backup e informe privado en las rutas de PROGRESS.md, sin secretos en Git. No se ensayó restauración completa. No se desplegó Edge/Cron/FCM ni se activó push.
+
+APK físico: misma firma verificada; update-r Success, appId/fecha de instalación inicial conservados y code14 comprobado. Arranque COLD3060ms, proceso vivo; usuario confirma sesión anterior intacta. Logcat propio sin errores RN/AndroidRuntime observados, con mensajes nativos/vendor registrados por categoría. No es una prueba completa de todas las pantallas.
+
+El usuario confirmó después obtención y guardado GPS desde su cuenta de restaurante; se le indicó salir/volver a Perfil para comprobar permanencia y respondió que quedó guardado. Se conserva como aceptación reportada desde Android físico, sin exponer coordenadas. Vehículo/equipamiento, eventos reales de notificación, persistencia de bandeja, navegación y entrega completa V1.3 deben anotarse solo cuando se ejecuten. La prueba V1.0 reportada satisfactoria no se extrapola a estas funciones nuevas.
+
+### Aceptación guiada posterior
+
+El usuario eligió restaurante en celular y courier en emulador. Confirmó equipo guardado y persistente, disponibilidad activada, publicación de una solicitud explícita de PRUEBA, aviso al courier, postulación y aviso al restaurante. Confirmó equipo visible y placa completa oculta antes de seleccionar; tras selección manual confirmó asignación y placa visible solo entonces. Después informó recorrido hasta el final sin novedades y confirmó que la bandeja conserva los avisos tras reabrir. Son resultados reportados durante la sesión, no un traslado físico de productos ni una inspección del vehículo.
+
+Comprobación SQL alojada adicional: **41 PASS,14 SKIP,0 FAIL**, transacción READ ONLY, sin fixtures ni RPC de escritura y rol restaurado. Se ejercitaron lecturas y denegaciones sobre datos existentes: RPC5presentes, anonimato/identidad/solicitud ajena, filas propias/ajenas, placa propia y terminal y datos del destinatario terminales. Los14casos sin contexto no se contaron como aprobados: faltaban tokens push, posiciones courier frescas, determinadas filas ajenas y entregas OPEN/activas al momento de consulta. La prueba ya había avanzado a su final; no se crearon datos artificiales para llenar esos casos. Ver RUNTIME_READONLY_VALIDATION.md.
+
+Pendientes relevantes: GPS/seguimiento del repartidor en Android real (el emulador mantuvo compartición desactivada), movimiento, revocación/denegación y navegación física, pushExpo/FCM, correo externo completo y casos de cancelación/rechazo no observados individualmente. El entregable conserva la etiqueta **V1.3-beta.2** con esos límites explícitos.
 
 ## Registro anterior — beta.1 conservada
 
